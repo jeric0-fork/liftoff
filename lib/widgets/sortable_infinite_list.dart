@@ -57,6 +57,11 @@ class SortableInfiniteList<T> extends HookWidget {
       isc.clear();
     }
 
+    final memoizedFetcher = useCallback(
+      (int page, int batchSize) => fetcher(page, batchSize, sort.value),
+      [fetcher, sort.value],
+    );
+
     return InfiniteScroll<T>(
       leading: PostListOptions(
         sortValue: sort.value,
@@ -64,7 +69,7 @@ class SortableInfiniteList<T> extends HookWidget {
       ),
       itemBuilder: itemBuilder,
       padding: EdgeInsets.zero,
-      fetcher: (page, batchSize) => fetcher(page, batchSize, sort.value),
+      fetcher: memoizedFetcher,
       controller: isc,
       batchSize: 20,
       noItems: noItems,

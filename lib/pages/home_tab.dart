@@ -540,6 +540,17 @@ class SelectedList {
   });
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SelectedList &&
+          runtimeType == other.runtimeType &&
+          instanceHost == other.instanceHost &&
+          listingType == other.listingType;
+
+  @override
+  int get hashCode => Object.hash(instanceHost, listingType);
+
+  @override
   String toString() =>
       'SelectedList(instanceHost: $instanceHost, listingType: $listingType)';
 }

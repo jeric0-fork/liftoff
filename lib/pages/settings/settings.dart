@@ -11,15 +11,14 @@ import '../../l10n/l10n.dart';
 import '../../resources/app_theme.dart';
 import '../../stores/config_store.dart';
 import '../../util/async_store_listener.dart';
-import '../../util/extensions/iterators.dart';
 import '../../util/goto.dart';
 import '../../util/observer_consumers.dart';
 import '../../widgets/about_tile.dart';
 import '../../widgets/bottom_modal.dart';
 import '../../widgets/post/post.dart';
 import '../../widgets/radio_picker.dart';
-import '../full_post/comment_section.dart';
-import '../full_post/full_post_store.dart';
+import '../../widgets/comment/comment.dart';
+import '../../comment_tree.dart';
 import '../manage_account.dart';
 import 'add_account_page.dart';
 import 'add_instance_page.dart';
@@ -404,12 +403,7 @@ class CommentStyleConfigPage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final postStore =
-        FullPostStore(postId: 51, instanceHost: 'stable.liftoff-app.org');
-    // ignore: cascade_invocations
-    postStore.sorting = CommentSortType.top;
-    // ignore: cascade_invocations
-    postStore.refresh();
+    final previewComments = _buildPreviewCommentTrees();
 
     return Consumer<AppTheme>(builder: (context, state, child) {
       return Scaffold(
@@ -598,17 +592,149 @@ class CommentStyleConfigPage extends HookWidget {
                       SizedBox(
                         height: 400,
                         child: ListView(
-                          children:
-                              CommentSection.buildComments(context, postStore)
-                                  .mapWithIndex((e, i) => e)
-                                  // i == 0 ? e : IgnorePointer(child: e))
-                                  .toList(),
+                          children: previewComments
+                              .map((tree) => IgnorePointer(child: CommentWidget(tree)))
+                              .toList(),
                         ),
                       ),
                     ],
                   )));
     });
   }
+}
+
+
+List<CommentTree> _buildPreviewCommentTrees() {
+  final now = DateTime.now();
+  const host = 'lemmy.world';
+  final community = CommunitySafe(
+    id: 1,
+    name: 'liftoff',
+    title: 'Liftoff Preview',
+    removed: false,
+    published: now,
+    deleted: false,
+    nsfw: false,
+    actorId: 'https://$host/c/liftoff',
+    local: true,
+    instanceHost: host,
+  );
+  final post = Post(
+    id: 1,
+    name: 'Comment style preview',
+    creatorId: 1,
+    communityId: 1,
+    removed: false,
+    locked: false,
+    published: now,
+    deleted: false,
+    nsfw: false,
+    featuredCommunity: false,
+    featuredLocal: false,
+    apId: 'https://$host/post/1',
+    local: true,
+    instanceHost: host,
+  );
+  final alice = PersonSafe(
+    id: 1,
+    name: 'alice',
+    displayName: 'Alice',
+    banned: false,
+    published: now,
+    actorId: 'https://$host/u/alice',
+    local: true,
+    deleted: false,
+    admin: false,
+    botAccount: false,
+    instanceHost: host,
+  );
+  final bob = PersonSafe(
+    id: 2,
+    name: 'bob',
+    displayName: 'Bob',
+    banned: false,
+    published: now,
+    actorId: 'https://$host/u/bob',
+    local: true,
+    deleted: false,
+    admin: false,
+    botAccount: false,
+    instanceHost: host,
+  );
+
+  final parent = CommentTree(
+    CommentView(
+      comment: Comment(
+        id: 1,
+        creatorId: 1,
+        postId: 1,
+        content:
+            'This is a sample top-level comment so you can tweak font sizes and spacing offline.',
+        removed: false,
+        distinguished: false,
+        published: now.subtract(const Duration(hours: 2)),
+        deleted: false,
+        apId: 'https://$host/comment/1',
+        local: true,
+        languageId: 37,
+        instanceHost: host,
+        path: '0.1',
+      ),
+      creator: alice,
+      post: post,
+      community: community,
+      counts: const CommentAggregates(
+        id: 1,
+        commentId: 1,
+        score: 42,
+        upvotes: 45,
+        downvotes: 3,
+      ),
+      creatorBannedFromCommunity: false,
+      saved: false,
+      creatorBlocked: false,
+      instanceHost: host,
+    ),
+  );
+
+  parent.children.add(
+    CommentTree(
+      CommentView(
+        comment: Comment(
+          id: 2,
+          creatorId: 2,
+          postId: 1,
+          parentId: 1,
+          content: 'And here is a nested reply to preview indent width.',
+          removed: false,
+          distinguished: false,
+          published: now.subtract(const Duration(minutes: 45)),
+          deleted: false,
+          apId: 'https://$host/comment/2',
+          local: true,
+          languageId: 37,
+          instanceHost: host,
+          path: '0.1.2',
+        ),
+        creator: bob,
+        post: post,
+        community: community,
+        counts: const CommentAggregates(
+          id: 2,
+          commentId: 2,
+          score: 12,
+          upvotes: 13,
+          downvotes: 1,
+        ),
+        creatorBannedFromCommunity: false,
+        saved: false,
+        creatorBlocked: false,
+        instanceHost: host,
+      ),
+    ),
+  );
+
+  return [parent];
 }
 
 /// General settings

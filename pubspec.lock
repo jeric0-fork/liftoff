@@ -808,9 +808,11 @@ packages:
   lemmy_api_client:
     dependency: "direct main"
     description:
-      path: "../lemmy_api_client"
-      relative: true
-    source: path
+      path: "."
+      ref: main
+      resolved-ref: "462cb2b50120d16713c493d90896e9e53eb07d8f"
+      url: "https://github.com/jeric0-fork/lemmy_api_client.git"
+    source: git
     version: "0.21.0"
   lints:
     dependency: transitive
