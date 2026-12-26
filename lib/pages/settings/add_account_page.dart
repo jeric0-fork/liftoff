@@ -43,6 +43,7 @@ class AddAccountPage extends HookWidget {
     final loading = useDelayedLoading();
     final selectedInstance = useState(instanceHost);
     final icon = useState<String?>(null);
+    final obscurePassword = useState(true);
 
     useEffect(() {
       LemmyApiV3(selectedInstance.value)
@@ -197,12 +198,23 @@ class AddAccountPage extends HookWidget {
             TextField(
               controller: passwordController,
               maxLength: 60,
-              obscureText: true,
+              obscureText: obscurePassword.value,
               focusNode: passwordFocusNode,
               onSubmitted: (_) => totpFocusNode.requestFocus(),
               autofillHints: const [AutofillHints.password],
               keyboardType: TextInputType.visiblePassword,
-              decoration: InputDecoration(labelText: L10n.of(context).password),
+              decoration: InputDecoration(
+                labelText: L10n.of(context).password,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    obscurePassword.value
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                  ),
+                  onPressed: () =>
+                      obscurePassword.value = !obscurePassword.value,
+                ),
+              ),
             ),
             const SizedBox(height: 5),
             TextField(

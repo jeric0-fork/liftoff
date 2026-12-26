@@ -214,6 +214,65 @@ class HomeTab extends HookWidget {
       }
     }
 
+    handleAccountSwitch() async {
+      await showBottomModal<void>(
+        context: context,
+        builder: (context) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 5),
+              const ListTile(
+                title: Text('ACCOUNTS'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                visualDensity:
+                    VisualDensity(vertical: VisualDensity.minimumDensity),
+                leading: SizedBox.shrink(),
+              ),
+              for (final instanceEntry in accStore.accounts.entries)
+                for (final username in instanceEntry.value.keys)
+                  ListTile(
+                    leading: Icon(
+                      accStore.defaultInstanceHost == instanceEntry.key &&
+                              accStore.defaultUsernameFor(instanceEntry.key) ==
+                                  username
+                          ? Icons.check_circle
+                          : Icons.account_circle_outlined,
+                    ),
+                    title: Text(username),
+                    subtitle: Text(instanceEntry.key),
+                    onTap: () async {
+                      await accStore.setDefaultAccount(
+                        instanceEntry.key,
+                        username,
+                      );
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                  ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.person_add_outlined),
+                title: const Text('Add account'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    AddAccountPage.route(
+                      selectedList.value.instanceHost ??
+                          accStore.defaultInstanceHost ??
+                          accStore.instances.first,
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      );
+    }
+
     final title = () {
       final first = selectedList.value.listingType.tr(context);
 
@@ -286,6 +345,11 @@ class HomeTab extends HookWidget {
                         }
                       }),
                     ),
+                  IconButton(
+                    icon: const Icon(Icons.account_circle_outlined),
+                    tooltip: 'Switch account',
+                    onPressed: handleAccountSwitch,
+                  ),
                   if (accStore.totalNotificationCount > 0)
                     Badge(
                       offset: const Offset(-5, 5),

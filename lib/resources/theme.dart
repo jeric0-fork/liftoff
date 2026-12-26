@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -50,8 +51,8 @@ ThemeData themeFactory(
         textColor: Colors.white,
         textStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
     bottomAppBarTheme:
-        BottomAppBarTheme(color: backgroundColor, shadowColor: Colors.white),
-    tabBarTheme: TabBarTheme(
+        BottomAppBarThemeData(color: backgroundColor, shadowColor: Colors.white),
+    tabBarTheme: TabBarThemeData(
       unselectedLabelColor: Colors.grey,
       labelColor: theme.colorScheme.onSurface,
       indicatorColor: primaryColor,
@@ -120,7 +121,7 @@ ThemeData themeFactory(
         ),
       ),
     ),
-    dialogTheme: DialogTheme(
+    dialogTheme: DialogThemeData(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
       ),

@@ -61,6 +61,11 @@ analyzer:
     - "**/*.g.dart"
     - "lib/gen/assets.gen.dart"
     - "lib/l10n/gen/*"
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    - linux/**
   # strong-mode:
   #   TODO: consider disabling
   #   implicit-dynamic: false

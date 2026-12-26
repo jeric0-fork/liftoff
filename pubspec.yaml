@@ -15,7 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 0.10.10+32
+version: 2.0.0+33
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -54,11 +54,8 @@ dependencies:
   timeago: ^3.0.2
   fuzzy: ^0.4.0-nullsafety.0
   lemmy_api_client:
-    git:
-      url: https://github.com/liftoff-app/lemmy_api_client.git
-      ref: master
-    # path: ../lemmy_api_client
-  intl: ^0.18.0
+    path: ../lemmy_api_client
+  intl: ^0.20.3
   matrix4_transform: ^2.0.0
   json_annotation: ^4.8.1
   keyboard_dismisser: ^3.0.0
@@ -89,6 +86,23 @@ dependencies:
 dependency_overrides:
   markdown: 7.0.0
 
+  flutter_plugin_android_lifecycle: ^2.0.35
+  image_picker_android: ^0.8.12+22
+  path_provider_android: ^2.3.2
+  shared_preferences_android: ^2.5.5
+  url_launcher_android: ^6.3.35
+  video_player_android: ^2.13.0
+  permission_handler_android: ^12.0.6
+  permission_handler_platform_interface: ^4.2.0
+  sqflite: ^2.4.8
+  flutter_colorpicker: ^1.1.0
+  infinite_scroll_pagination: ^4.0.0
+  sliver_tools: ^0.2.12
+  archive: ^3.6.1
+  win32: ^5.5.4
+  swipeable_page_route: ^0.4.8
+  extended_image: ^10.1.0
+  http: ^1.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -112,6 +126,7 @@ flutter_launcher_icons:
 # following page: https://dart.dev/tools/pub/pubspec
 # The following section is specific to Flutter.
 flutter:
+  generate: true
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -145,3 +160,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
+

@@ -13,41 +13,58 @@ import 'users_list.dart';
 class SearchResultsPage extends HookWidget {
   final String instanceHost;
   final String query;
+  final int? communityId;
+  final String? communityName;
 
   SearchResultsPage({
     super.key,
     required this.instanceHost,
     required this.query,
+    this.communityId,
+    this.communityName,
   })  : assert(instanceHost.isNotEmpty),
         assert(query.isNotEmpty);
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-        length: 4,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text('Looking for "$query"'),
-            bottom: TabBar(
-              isScrollable: true,
-              indicatorColor: Theme.of(context).colorScheme.primary,
-              tabs: [
-                Tab(text: L10n.of(context).posts),
-                Tab(text: L10n.of(context).comments),
+  Widget build(BuildContext context) {
+    final isCommunitySearch = communityId != null || communityName != null;
+    final titleText = communityName != null
+        ? '"$query" in !$communityName'
+        : 'Looking for "$query"';
+
+    return DefaultTabController(
+      length: isCommunitySearch ? 2 : 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(titleText),
+          bottom: TabBar(
+            isScrollable: true,
+            indicatorColor: Theme.of(context).colorScheme.primary,
+            tabs: [
+              Tab(text: L10n.of(context).posts),
+              Tab(text: L10n.of(context).comments),
+              if (!isCommunitySearch) ...[
                 Tab(text: L10n.of(context).users),
                 Tab(text: L10n.of(context).communities),
               ],
-            ),
+            ],
           ),
-          body: TabBarView(
-            children: [
-              _SearchResultsList(
-                  instanceHost: instanceHost,
-                  query: query,
-                  type: SearchType.posts),
-              _SearchResultsList(
-                  instanceHost: instanceHost,
-                  query: query,
-                  type: SearchType.comments),
+        ),
+        body: TabBarView(
+          children: [
+            _SearchResultsList(
+                instanceHost: instanceHost,
+                query: query,
+                communityId: communityId,
+                communityName: communityName,
+                type: SearchType.posts),
+            _SearchResultsList(
+                instanceHost: instanceHost,
+                query: query,
+                communityId: communityId,
+                communityName: communityName,
+                type: SearchType.comments),
+            if (!isCommunitySearch) ...[
               _SearchResultsList(
                   instanceHost: instanceHost,
                   query: query,
@@ -57,20 +74,26 @@ class SearchResultsPage extends HookWidget {
                   query: query,
                   type: SearchType.communities),
             ],
-          ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _SearchResultsList extends HookWidget {
   final SearchType type;
   final String query;
   final String instanceHost;
+  final int? communityId;
+  final String? communityName;
 
   const _SearchResultsList({
     required this.type,
     required this.query,
     required this.instanceHost,
+    this.communityId,
+    this.communityName,
   });
 
   @override
@@ -83,6 +106,8 @@ class _SearchResultsList extends HookWidget {
           q: query,
           sort: sort,
           type: type,
+          communityId: communityId,
+          communityName: communityName,
           auth: accStore.defaultUserDataFor(instanceHost)?.jwt.raw,
           page: page,
           limit: batchSize,

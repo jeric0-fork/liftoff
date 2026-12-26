@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lemmy_api_client/v3.dart';
@@ -20,6 +21,7 @@ import '../../widgets/reveal_after_scroll.dart';
 import '../../widgets/sortable_infinite_list.dart';
 import '../create_post/create_post_fab.dart';
 import '../federation_resolver.dart';
+import '../search_results.dart';
 import 'community_about_tab.dart';
 import 'community_more_menu.dart';
 import 'community_overview.dart';
@@ -89,6 +91,13 @@ class CommunityPage extends HookWidget {
                   expandedHeight: community.community.icon == null ? 220 : 300,
                   pinned: true,
                   backgroundColor: theme.cardColor,
+                  leading: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: _frostedCircle(
+                      context: context,
+                      child: const BackButton(),
+                    ),
+                  ),
                   title: RevealAfterScroll(
                     scrollController: scrollController,
                     after: community.community.icon == null ? 110 : 190,
@@ -100,11 +109,84 @@ class CommunityPage extends HookWidget {
                     ),
                   ),
                   actions: [
-                    IconButton(icon: Icon(shareIcon), onPressed: doShare),
-                    IconButton(
-                        icon: Icon(moreIcon),
-                        onPressed: () =>
-                            CommunityMoreMenu.open(context, fullCommunityView)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: _frostedCircle(
+                        context: context,
+                        child: IconButton(
+                      icon: const Icon(Icons.search),
+                      tooltip: 'Search in !${community.community.name}',
+                      onPressed: () {
+                        final controller = TextEditingController();
+                        showDialog<void>(
+                          context: context,
+                          builder: (dialogContext) {
+                            void runSearch() {
+                              final q = controller.text.trim();
+                              if (q.isEmpty) return;
+                              Navigator.of(dialogContext).pop();
+                              Navigator.of(context).push(
+                                SwipeablePageRoute(
+                                  builder: (context) => SearchResultsPage(
+                                    instanceHost: community.community.instanceHost,
+                                    query: q,
+                                    communityId: community.community.id,
+                                    communityName: community.community.name,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return AlertDialog(
+                              title: Text('Search in !${community.community.name}'),
+                              content: TextField(
+                                controller: controller,
+                                autofocus: true,
+                                textInputAction: TextInputAction.search,
+                                onSubmitted: (_) => runSearch(),
+                                decoration: const InputDecoration(
+                                  hintText: 'Search posts & comments...',
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: Text(L10n.of(context).cancel),
+                                ),
+                                FilledButton(
+                                  onPressed: runSearch,
+                                  child: const Text('Search'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: _frostedCircle(
+                        context: context,
+                        child: IconButton(
+                          icon: Icon(shareIcon),
+                          onPressed: doShare,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, right: 8),
+                      child: _frostedCircle(
+                        context: context,
+                        child: IconButton(
+                          icon: Icon(moreIcon),
+                          onPressed: () =>
+                              CommunityMoreMenu.open(context, fullCommunityView),
+                        ),
+                      ),
+                    ),
                   ],
                   flexibleSpace: FlexibleSpaceBar(
                     background: CommunityOverview(fullCommunityView),
@@ -215,4 +297,22 @@ class CommunityPage extends HookWidget {
       },
     );
   }
+}
+
+Widget _frostedCircle({
+  required BuildContext context,
+  required Widget child,
+}) {
+  return ClipOval(
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.55),
+          shape: BoxShape.circle,
+        ),
+        child: child,
+      ),
+    ),
+  );
 }
