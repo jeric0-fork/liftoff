@@ -216,7 +216,9 @@ class _CommentWidget extends HookWidget {
           onTap: store.selectable ? null : store.toggleCollapsed,
           child: Column(
             children: [
-              WithSwipeActions(
+              if (!store.comment.creatorBlocked &&
+                  !context.watch<AccountsStore>().isUserBlocked(creator.id))
+                WithSwipeActions(
                   actions: [
                     CommentUpvoteAction(comment: store, context: context),
                     CommentSaveAction(comment: store),

@@ -199,8 +199,17 @@ class _CommentMoreMenuPopup extends HookWidget {
                 title: Text(
                     '${store.comment.creatorBlocked ? L10n.of(context).unblock : L10n.of(context).block} ${store.comment.creator.preferredName}'),
                 onTap: loggedInAction((userData) {
+                  final accountsStore = context.read<AccountsStore>();
+                  final creatorId = store.comment.creator.id;
+                  final wasBlocked = store.comment.creatorBlocked ||
+                      accountsStore.isUserBlocked(creatorId);
                   Navigator.of(context).pop();
                   store.block(userData);
+                  if (wasBlocked) {
+                    accountsStore.unblockUserId(creatorId);
+                  } else {
+                    accountsStore.blockUserId(creatorId);
+                  }
                 }),
               ),
             ListTile(

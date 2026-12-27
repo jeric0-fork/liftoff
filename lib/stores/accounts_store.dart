@@ -37,6 +37,56 @@ class AccountsStore extends ChangeNotifier {
   @JsonKey(defaultValue: {})
   late Map<String, int> notificationCount = {};
 
+  static const _blockedUsersPrefsKey = 'v1:blockedUserIds';
+
+  @protected
+  List<int> blockedUserIds = [];
+
+  bool isUserBlocked(int id) => blockedUserIds.contains(id);
+
+  Future<void> blockUserId(int id) async {
+    if (!blockedUserIds.contains(id)) {
+      blockedUserIds.add(id);
+      final prefs = await _prefs;
+      await prefs.setString(_blockedUsersPrefsKey, jsonEncode(blockedUserIds));
+      notifyListeners();
+    }
+  }
+
+  Future<void> unblockUserId(int id) async {
+    if (blockedUserIds.remove(id)) {
+      final prefs = await _prefs;
+      await prefs.setString(_blockedUsersPrefsKey, jsonEncode(blockedUserIds));
+      notifyListeners();
+    }
+  }
+
+  /// Syncs existing server-side person blocks into the local blockedUserIds list.
+  Future<void> syncBlockedUsers() async {
+    final user = defaultUserData;
+    if (user == null) return;
+    try {
+      final api = LemmyApiV3(user.instanceHost);
+      final site = await api.run(GetSite(auth: user.jwt.raw));
+      final serverIds =
+          site.myUser?.personBlocks.map((b) => b.target.id) ?? const [];
+      var changed = false;
+      for (final id in serverIds) {
+        if (!blockedUserIds.contains(id)) {
+          blockedUserIds.add(id);
+          changed = true;
+        }
+      }
+      if (changed) {
+        final prefs = await _prefs;
+        await prefs.setString(_blockedUsersPrefsKey, jsonEncode(blockedUserIds));
+        notifyListeners();
+      }
+    } catch (_) {
+      // Ignore network errors on background sync; local cache remains active.
+    }
+  }
+
   static Future<AccountsStore> load() async {
     final prefs = await _prefs;
 
@@ -59,7 +109,12 @@ class AccountsStore extends ChangeNotifier {
       }
     }
 
-    return _$AccountsStoreFromJson(accountsStoreJson);
+    final store = _$AccountsStoreFromJson(accountsStoreJson);
+    final blockedRaw = prefs.getString(_blockedUsersPrefsKey);
+    if (blockedRaw != null) {
+      store.blockedUserIds = (jsonDecode(blockedRaw) as List<dynamic>).cast<int>();
+    }
+    return store;
   }
 
   Future<void> save() async {

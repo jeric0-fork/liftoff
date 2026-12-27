@@ -24,6 +24,7 @@ Future<void> mainCommon(AppConfig appConfig) async {
   _setupTimeago();
 
   final accountsStore = await AccountsStore.load();
+  accountsStore.syncBlockedUsers();
 
   runApp(
     MultiProvider(
