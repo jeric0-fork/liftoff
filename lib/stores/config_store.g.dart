@@ -16,6 +16,7 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..postCardShadowV2 = json['postCardShadowV2'] as bool? ?? false
   ..showAvatars = json['showAvatars'] as bool? ?? true
   ..showScores = json['showScores'] as bool? ?? true
+  ..hideOwnScores = json['hideOwnScores'] as bool? ?? false
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -51,6 +52,7 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'postCardShadowV2': instance.postCardShadowV2,
       'showAvatars': instance.showAvatars,
       'showScores': instance.showScores,
+      'hideOwnScores': instance.hideOwnScores,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'showThumbnail': instance.showThumbnail,
@@ -218,6 +220,22 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set showScores(bool value) {
     _$showScoresAtom.reportWrite(value, super.showScores, () {
       super.showScores = value;
+    });
+  }
+
+  late final _$hideOwnScoresAtom =
+      Atom(name: '_ConfigStore.hideOwnScores', context: context);
+
+  @override
+  bool get hideOwnScores {
+    _$hideOwnScoresAtom.reportRead();
+    return super.hideOwnScores;
+  }
+
+  @override
+  set hideOwnScores(bool value) {
+    _$hideOwnScoresAtom.reportWrite(value, super.hideOwnScores, () {
+      super.hideOwnScores = value;
     });
   }
 
@@ -529,6 +547,7 @@ postRoundedCornersV2: ${postRoundedCornersV2},
 postCardShadowV2: ${postCardShadowV2},
 showAvatars: ${showAvatars},
 showScores: ${showScores},
+hideOwnScores: ${hideOwnScores},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 showThumbnail: ${showThumbnail},

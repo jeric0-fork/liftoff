@@ -246,6 +246,13 @@ class PostStyleConfigPage extends StatelessWidget {
                         },
                       ),
                       SwitchListTile.adaptive(
+                        title: const Text('Hide scores on own content'),
+                        value: store.hideOwnScores,
+                        onChanged: (checked) {
+                          store.hideOwnScores = checked;
+                        },
+                      ),
+                      SwitchListTile.adaptive(
                         title: Text(L10n.of(context).auto_play_video),
                         value: store.autoPlayVideo,
                         onChanged: (checked) {

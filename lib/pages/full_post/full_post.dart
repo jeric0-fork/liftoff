@@ -36,8 +36,12 @@ class FullPostPage extends HookWidget {
     var scrollOffset = 0.0;
 
     final replyLoggedInAction = useLoggedInAction(fullPostStore.instanceHost,
-        fallback: () =>
-            ViewOnMenu.openForPost(context, fullPostStore.postView!.post.apId));
+        fallback: () {
+          final apId = fullPostStore.postView?.post.apId;
+          if (apId != null) {
+            ViewOnMenu.openForPost(context, apId);
+          }
+        });
 
     return Nested(
       children: [
@@ -187,15 +191,21 @@ class FullPostPage extends HookWidget {
                   ? response.comment != null
                   : response.post != null,
               builder: (buildContext, object) => MobxProvider(
-                  create: (context) => FullPostStore(
+                  create: (context) {
+                    final store = FullPostStore(
                       instanceHost: userData.instanceHost,
                       postId: isSingleComment
                           ? object.comment!.post.id
                           : object.post!.post.id,
                       commentId:
                           isSingleComment ? object.comment!.comment.id : null)
-                    ..refresh(userData),
-                  child: const FullPostPage._()));
+;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    store.refresh(userData);
+                  });
+                  return store;
+                },
+                child: const FullPostPage._()));
         },
       );
 }

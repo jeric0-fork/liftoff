@@ -50,7 +50,7 @@ class CommentSection {
                 onPressed: () => Navigator.of(context).push(
                     FullPostPage.fromPostViewRoute(fullPostView.postView)),
               ),
-              if (store.postComments![0].comment.path.split('.').length >
+              if (store.postComments!.isNotEmpty && store.postComments![0].comment.path.split('.').length >
                   2) ...[
                 Container(width: 8),
                 OutlinedButton(

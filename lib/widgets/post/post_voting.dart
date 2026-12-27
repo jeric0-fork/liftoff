@@ -5,6 +5,7 @@ import 'package:lemmy_api_client/v3.dart';
 import '../../hooks/logged_in_action.dart';
 import '../../hooks/stores.dart';
 import '../../l10n/l10n.dart';
+import '../../stores/accounts_store.dart';
 import '../../stores/config_store.dart';
 import '../../util/observer_consumers.dart';
 import '../tile_toggle.dart';
@@ -16,10 +17,16 @@ class PostVoting extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final showScores = useStore((ConfigStore store) => store.showScores);
+    final hideOwnScores = useStore((ConfigStore store) => store.hideOwnScores);
+    final accountsStore = useAccountsStore();
     final loggedInAction = useLoggedInAction(context
         .select<PostStore, String>((store) => store.postView.instanceHost));
 
     return ObserverBuilder<PostStore>(builder: (context, store) {
+      final myUserId =
+          accountsStore.defaultUserDataFor(store.postView.instanceHost)?.userId;
+      final effectiveShowScores = showScores &&
+          !(hideOwnScores && store.postView.creator.id == myUserId);
       return Row(
         children: [
           TileToggle(
@@ -31,7 +38,7 @@ class PostVoting extends HookWidget {
           ),
           if (store.votingState.isLoading)
             SizedBox(
-              width: showScores ? 32 : 20,
+              width: effectiveShowScores ? 32 : 20,
               height: 15,
               child: const Center(
                   child: SizedBox(
@@ -39,7 +46,7 @@ class PostVoting extends HookWidget {
                       height: 15,
                       child: CircularProgressIndicator.adaptive())),
             )
-          else if (showScores)
+          else if (effectiveShowScores)
             SizedBox(
               width: 32,
               height: 15,

@@ -339,7 +339,20 @@ class _CommentWidget extends HookWidget {
                                   child: Consumer<ConfigStore>(
                                     builder: (context, configStore, child) {
                                       return ObserverBuilder<CommentStore>(
-                                        builder: (context, store) => Row(
+                                        builder: (context, store) {
+                                          final myUserId = context
+                                              .read<AccountsStore>()
+                                              .defaultUserDataFor(
+                                                  store.comment.instanceHost)
+                                              ?.userId;
+                                          final effectiveShowScores =
+                                              configStore.showScores &&
+                                                  !(configStore
+                                                          .hideOwnScores &&
+                                                      store.comment.creator
+                                                              .id ==
+                                                          myUserId);
+                                          return Row(
                                           children: [
                                             if (store.votingState.isLoading)
                                               SizedBox.fromSize(
@@ -348,7 +361,7 @@ class _CommentWidget extends HookWidget {
                                                     const CircularProgressIndicator
                                                         .adaptive(),
                                               )
-                                            else if (configStore.showScores)
+                                            else if (effectiveShowScores)
                                               Text(
                                                 store.comment.counts.score
                                                     .compact(context),
@@ -357,7 +370,7 @@ class _CommentWidget extends HookWidget {
                                                         .read<ConfigStore>()
                                                         .commentTimestampSize),
                                               ),
-                                            if (configStore.showScores)
+                                            if (effectiveShowScores)
                                               Text(
                                                 ' · ',
                                                 style: TextStyle(
@@ -376,7 +389,8 @@ class _CommentWidget extends HookWidget {
                                                       .commentTimestampSize),
                                             ),
                                           ],
-                                        ),
+                                        );
+                                        },
                                       );
                                     },
                                   ),
