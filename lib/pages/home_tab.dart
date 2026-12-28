@@ -35,6 +35,8 @@ class HomeTab extends HookWidget {
     final loggedInAction = useAnyLoggedInAction();
 
     final accStore = useAccountsStore();
+    final hideUnreadBadge =
+        useStore((ConfigStore store) => store.hideUnreadBadge);
     final defaultListingType =
         useStore((ConfigStore store) => store.defaultListingType);
     final showEverythingFeed =
@@ -351,9 +353,16 @@ class HomeTab extends HookWidget {
                     onPressed: handleAccountSwitch,
                   ),
                   if (accStore.totalNotificationCount > 0)
+                    // Show a muted dot instead of a count when hideUnreadBadge is on.
                     Badge(
                       offset: const Offset(-5, 5),
-                      label: Text(accStore.totalNotificationCount.toString()),
+                      smallSize: hideUnreadBadge ? 8 : null,
+                      backgroundColor: hideUnreadBadge
+                          ? theme.colorScheme.onSurfaceVariant
+                          : null,
+                      label: hideUnreadBadge
+                          ? null
+                          : Text(accStore.totalNotificationCount.toString()),
                       child: IconButton(
                         icon: const Icon(Icons.notifications),
                         onPressed: () =>

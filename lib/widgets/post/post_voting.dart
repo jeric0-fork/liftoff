@@ -18,6 +18,8 @@ class PostVoting extends HookWidget {
   Widget build(BuildContext context) {
     final showScores = useStore((ConfigStore store) => store.showScores);
     final hideOwnScores = useStore((ConfigStore store) => store.hideOwnScores);
+    final hideAggregateScores =
+        useStore((ConfigStore store) => store.hideAggregateScores);
     final accountsStore = useAccountsStore();
     final loggedInAction = useLoggedInAction(context
         .select<PostStore, String>((store) => store.postView.instanceHost));
@@ -25,7 +27,9 @@ class PostVoting extends HookWidget {
     return ObserverBuilder<PostStore>(builder: (context, store) {
       final myUserId =
           accountsStore.defaultUserDataFor(store.postView.instanceHost)?.userId;
+      // Display-only guard so server sorting remains unchanged.
       final effectiveShowScores = showScores &&
+          !hideAggregateScores &&
           !(hideOwnScores && store.postView.creator.id == myUserId);
       return Row(
         children: [

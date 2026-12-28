@@ -82,6 +82,16 @@ abstract class _ConfigStore with Store {
   @JsonKey(defaultValue: false)
   bool hideOwnScores = false;
 
+  // Opt-in display-only score hiding; leaves Lemmy API calls and sorting intact.
+  @observable
+  @JsonKey(defaultValue: false)
+  bool hideAggregateScores = false;
+
+  // Replaces numeric unread bell count with a muted dot to avoid obligation cues.
+  @observable
+  @JsonKey(defaultValue: false)
+  bool hideUnreadBadge = false;
+
   @observable
   @JsonKey(defaultValue: true)
   bool blurNsfw = true;

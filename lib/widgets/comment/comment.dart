@@ -345,8 +345,11 @@ class _CommentWidget extends HookWidget {
                                               .defaultUserDataFor(
                                                   store.comment.instanceHost)
                                               ?.userId;
+                                          // Display-only guard so server sorting remains unchanged.
                                           final effectiveShowScores =
                                               configStore.showScores &&
+                                                  !configStore
+                                                      .hideAggregateScores &&
                                                   !(configStore
                                                           .hideOwnScores &&
                                                       store.comment.creator

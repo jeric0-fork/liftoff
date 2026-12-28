@@ -17,6 +17,8 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..showAvatars = json['showAvatars'] as bool? ?? true
   ..showScores = json['showScores'] as bool? ?? true
   ..hideOwnScores = json['hideOwnScores'] as bool? ?? false
+  ..hideAggregateScores = json['hideAggregateScores'] as bool? ?? false
+  ..hideUnreadBadge = json['hideUnreadBadge'] as bool? ?? false
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -53,6 +55,8 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'showAvatars': instance.showAvatars,
       'showScores': instance.showScores,
       'hideOwnScores': instance.hideOwnScores,
+      'hideAggregateScores': instance.hideAggregateScores,
+      'hideUnreadBadge': instance.hideUnreadBadge,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'showThumbnail': instance.showThumbnail,
@@ -236,6 +240,38 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set hideOwnScores(bool value) {
     _$hideOwnScoresAtom.reportWrite(value, super.hideOwnScores, () {
       super.hideOwnScores = value;
+    });
+  }
+
+  late final _$hideAggregateScoresAtom =
+      Atom(name: '_ConfigStore.hideAggregateScores', context: context);
+
+  @override
+  bool get hideAggregateScores {
+    _$hideAggregateScoresAtom.reportRead();
+    return super.hideAggregateScores;
+  }
+
+  @override
+  set hideAggregateScores(bool value) {
+    _$hideAggregateScoresAtom.reportWrite(value, super.hideAggregateScores, () {
+      super.hideAggregateScores = value;
+    });
+  }
+
+  late final _$hideUnreadBadgeAtom =
+      Atom(name: '_ConfigStore.hideUnreadBadge', context: context);
+
+  @override
+  bool get hideUnreadBadge {
+    _$hideUnreadBadgeAtom.reportRead();
+    return super.hideUnreadBadge;
+  }
+
+  @override
+  set hideUnreadBadge(bool value) {
+    _$hideUnreadBadgeAtom.reportWrite(value, super.hideUnreadBadge, () {
+      super.hideUnreadBadge = value;
     });
   }
 
@@ -548,6 +584,8 @@ postCardShadowV2: ${postCardShadowV2},
 showAvatars: ${showAvatars},
 showScores: ${showScores},
 hideOwnScores: ${hideOwnScores},
+hideAggregateScores: ${hideAggregateScores},
+hideUnreadBadge: ${hideUnreadBadge},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 showThumbnail: ${showThumbnail},

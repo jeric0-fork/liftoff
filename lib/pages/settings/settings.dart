@@ -83,6 +83,13 @@ class SettingsPage extends HookWidget {
               goTo(context, (_) => const CommentStyleConfigPage());
             },
           ),
+          ListTile(
+            leading: const Icon(Icons.notifications_off_outlined),
+            title: const Text('Low-noise UI'),
+            onTap: () {
+              goTo(context, (_) => const LowNoiseConfigPage());
+            },
+          ),
           const AboutTile()
         ],
       ),
@@ -243,13 +250,6 @@ class PostStyleConfigPage extends StatelessWidget {
                         value: store.showScores,
                         onChanged: (checked) {
                           store.showScores = checked;
-                        },
-                      ),
-                      SwitchListTile.adaptive(
-                        title: const Text('Hide scores on own content'),
-                        value: store.hideOwnScores,
-                        onChanged: (checked) {
-                          store.hideOwnScores = checked;
                         },
                       ),
                       SwitchListTile.adaptive(
@@ -1158,6 +1158,47 @@ class _SectionHeading extends StatelessWidget {
       child: Text(text.toUpperCase(),
           style: theme.textTheme.titleSmall
               ?.copyWith(color: theme.colorScheme.secondary)),
+    );
+  }
+}
+
+/// Opt-in toggles to reduce visual and notification noise
+class LowNoiseConfigPage extends StatelessWidget {
+  const LowNoiseConfigPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Low-noise UI')),
+      body: ObserverBuilder<ConfigStore>(
+        builder: (context, store) => ListView(
+          children: [
+            SwitchListTile.adaptive(
+              title: const Text('Hide scores on own content'),
+              value: store.hideOwnScores,
+              onChanged: (checked) {
+                store.hideOwnScores = checked;
+              },
+            ),
+            SwitchListTile.adaptive(
+              title: const Text('Hide aggregate scores'),
+              subtitle: const Text('Display only; sorting unchanged'),
+              value: store.hideAggregateScores,
+              onChanged: (checked) {
+                store.hideAggregateScores = checked;
+              },
+            ),
+            SwitchListTile.adaptive(
+              title: const Text('Muted unread indicator'),
+              subtitle: const Text('Show a dot instead of a count'),
+              value: store.hideUnreadBadge,
+              onChanged: (checked) {
+                store.hideUnreadBadge = checked;
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
