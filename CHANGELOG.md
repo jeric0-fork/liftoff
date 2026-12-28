@@ -1,10 +1,13 @@
-## Unreleased (v2.2.0-dev)
+## v2.2.0 - 2026-12-28
 
 ### Added
 - **Low-noise UI (`v2.2.0-s1`):** Dedicated Settings page with toggles to hide scores on own content, hide aggregate scores (display only; sorting unchanged), and show a muted unread dot instead of a count.
 - **Blocked communities sync and unblock (`v2.2.0-s2`, `v2.2.0-s3`):** Syncs server-side community blocks into local storage keyed by `actorId` (for cross-instance consistency), passes auth on single-post refreshes so server block state is returned, and toggles block/unblock directly in the post menu.
 - **Muted reply instances (`v2.2.0-s3`):** Opt-in client-side host list under Low-noise UI to hide replies and mentions from listed instances in Inbox and comment threads without placeholder stubs (DMs untouched; separate from post `instanceFilter`).
 - **3-second send delay (`v2.2.0-s5`):** Opt-in toggle under Low-noise UI (default off) adding a 3-second countdown before submitting replies and posts; tapping Cancel stops the timer and keeps your draft intact.
+- **Greyscale mode, AMOLED text softening, and flat pull-to-refresh (`v2.2.0-s6`, `v2.2.0-s7`):** Opt-in toggles under Low-noise UI (all default off) to desaturate the UI, tone down bright white text on OLED black, and flatten the pull-to-refresh indicator without haptics.
+- **Non-scolding session timer (`v2.2.0-s7`):** Configurable elapsed-time reminder under Low-noise UI (Off/15m/30m/45m/60m) with no lockouts; resets after 5+ minutes away and can be dismissed for the current minute without disabling the timer.
+- **Filter negative-score posts (`#519`):** Opt-in toggle under Low-noise UI (default off) to hide posts below 0 score while keeping pinned/featured posts visible.
 
 ### Fixed
 - **Muted reply instances origin host (`v2.2.0-s4`):** Match `blockedReplyInstances` against `creator.originInstanceHost` instead of `comment.instanceHost` in Inbox and comment threads so federated replies from muted origin hosts are filtered reliably.
