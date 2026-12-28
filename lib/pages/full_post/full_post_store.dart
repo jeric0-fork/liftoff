@@ -94,7 +94,7 @@ abstract class _FullPostStore with Store {
   @action
   Future<void> refresh([UserData? userData]) async {
     final result =
-        await fullPostState.runLemmy(instanceHost, GetPost(id: postId));
+        await fullPostState.runLemmy(instanceHost, GetPost(id: postId, auth: userData?.jwt.raw));
 
     final commentsResult = await commentsState.runLemmy(
         instanceHost,
@@ -121,12 +121,12 @@ abstract class _FullPostStore with Store {
   }
 
   @action
-  Future<void> blockCommunity(UserData userData) async {
+  Future<void> blockCommunity(UserData userData, {bool? block}) async {
     final result = await communityBlockingState.runLemmy(
         instanceHost,
         BlockCommunity(
             communityId: fullPostView!.communityView.community.id,
-            block: !fullPostView!.communityView.blocked,
+            block: block ?? !fullPostView!.communityView.blocked,
             auth: userData.jwt.raw));
     if (result != null) {
       fullPostView =

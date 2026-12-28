@@ -38,7 +38,7 @@ class AccountsStore extends ChangeNotifier {
   late Map<String, int> notificationCount = {};
 
   static const _blockedUsersPrefsKey = 'v1:blockedUserIds';
-  static const _blockedCommunitiesPrefsKey = 'v1:blockedCommunityIds';
+  static const _blockedCommunitiesPrefsKey = 'v1:blockedCommunityActorIds';
 
   @protected
   List<int> blockedUserIds = [];
@@ -63,25 +63,26 @@ class AccountsStore extends ChangeNotifier {
   }
 
   @protected
-  List<int> blockedCommunityIds = [];
+  List<String> blockedCommunityActorIds = [];
 
-  bool isCommunityBlocked(int id) => blockedCommunityIds.contains(id);
+  bool isCommunityBlocked(String actorId) =>
+      blockedCommunityActorIds.contains(actorId);
 
-  Future<void> blockCommunityId(int id) async {
-    if (!blockedCommunityIds.contains(id)) {
-      blockedCommunityIds.add(id);
+  Future<void> blockCommunityActorId(String actorId) async {
+    if (!blockedCommunityActorIds.contains(actorId)) {
+      blockedCommunityActorIds.add(actorId);
       final prefs = await _prefs;
       await prefs.setString(
-          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityActorIds));
       notifyListeners();
     }
   }
 
-  Future<void> unblockCommunityId(int id) async {
-    if (blockedCommunityIds.remove(id)) {
+  Future<void> unblockCommunityActorId(String actorId) async {
+    if (blockedCommunityActorIds.remove(actorId)) {
       final prefs = await _prefs;
       await prefs.setString(
-          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityActorIds));
       notifyListeners();
     }
   }
@@ -102,12 +103,13 @@ class AccountsStore extends ChangeNotifier {
           changed = true;
         }
       }
-      final serverCommunityIds =
-          site.myUser?.communityBlocks.map((b) => b.community.id) ?? const [];
+      final serverCommunityActorIds =
+          site.myUser?.communityBlocks.map((b) => b.community.actorId) ??
+              const <String>[];
       var communitiesChanged = false;
-      for (final id in serverCommunityIds) {
-        if (!blockedCommunityIds.contains(id)) {
-          blockedCommunityIds.add(id);
+      for (final actorId in serverCommunityActorIds) {
+        if (!blockedCommunityActorIds.contains(actorId)) {
+          blockedCommunityActorIds.add(actorId);
           communitiesChanged = true;
         }
       }
@@ -118,7 +120,7 @@ class AccountsStore extends ChangeNotifier {
       if (communitiesChanged) {
         final prefs = await _prefs;
         await prefs.setString(
-            _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+            _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityActorIds));
       }
       if (changed || communitiesChanged) {
         notifyListeners();
@@ -157,8 +159,8 @@ class AccountsStore extends ChangeNotifier {
     }
     final blockedCommunitiesRaw = prefs.getString(_blockedCommunitiesPrefsKey);
     if (blockedCommunitiesRaw != null) {
-      store.blockedCommunityIds =
-          (jsonDecode(blockedCommunitiesRaw) as List<dynamic>).cast<int>();
+      store.blockedCommunityActorIds =
+          (jsonDecode(blockedCommunitiesRaw) as List<dynamic>).cast<String>();
     }
     return store;
   }

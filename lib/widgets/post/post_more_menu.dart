@@ -137,29 +137,64 @@ class PostMoreMenu extends HookWidget {
                 ObserverBuilder<FullPostStore>(
                   store: fullPostStore,
                   builder: (context, store) {
+                    final accountsStore = context.read<AccountsStore>();
+                    final actorId =
+                        store.fullPostView!.communityView.community.actorId;
+                    final isBlocked =
+                        store.fullPostView!.communityView.blocked ||
+                            accountsStore.isCommunityBlocked(actorId);
                     return ListTile(
                       leading: store.communityBlockingState.isLoading
                           ? const CircularProgressIndicator.adaptive()
                           : const Icon(Icons.block),
-                      title: Text(store.fullPostView!.communityView.blocked
+                      title: Text(isBlocked
                           ? L10n.of(context).unblock_community
                           : L10n.of(context).block_community),
                       onTap: () {
                         Navigator.of(context).pop();
-                        loggedInAction(store.blockCommunity)();
+                        loggedInAction((userData) async {
+                          await store.blockCommunity(userData,
+                              block: !isBlocked);
+                          if (isBlocked) {
+                            await accountsStore
+                                .unblockCommunityActorId(actorId);
+                          } else {
+                            await accountsStore.blockCommunityActorId(actorId);
+                          }
+                        })();
                       },
                     );
                   },
                 )
               else
-                ListTile(
-                  leading: store.communityBlockingState.isLoading
-                      ? const CircularProgressIndicator.adaptive()
-                      : const Icon(Icons.block),
-                  title: const Text('Block community'),
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    loggedInAction(store.blockCommunity)();
+                Builder(
+                  builder: (context) {
+                    // Match cross-instance blocks by actorId rather than local numeric IDs.
+                    final accountsStore = context.read<AccountsStore>();
+                    final actorId = post.community.actorId;
+                    final isBlocked =
+                        accountsStore.isCommunityBlocked(actorId);
+                    return ListTile(
+                      leading: store.communityBlockingState.isLoading
+                          ? const CircularProgressIndicator.adaptive()
+                          : const Icon(Icons.block),
+                      title: Text(isBlocked
+                          ? L10n.of(context).unblock_community
+                          : L10n.of(context).block_community),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        loggedInAction((userData) async {
+                          await store.blockCommunity(userData,
+                              block: !isBlocked);
+                          if (isBlocked) {
+                            await accountsStore
+                                .unblockCommunityActorId(actorId);
+                          } else {
+                            await accountsStore.blockCommunityActorId(actorId);
+                          }
+                        })();
+                      },
+                    );
                   },
                 ),
               ListTile(

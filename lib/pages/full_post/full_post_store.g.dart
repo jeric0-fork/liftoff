@@ -162,9 +162,9 @@ mixin _$FullPostStore on _FullPostStore, Store {
       AsyncAction('_FullPostStore.blockCommunity', context: context);
 
   @override
-  Future<void> blockCommunity(UserData userData) {
+  Future<void> blockCommunity(UserData userData, {bool? block}) {
     return _$blockCommunityAsyncAction
-        .run(() => super.blockCommunity(userData));
+        .run(() => super.blockCommunity(userData, block: block));
   }
 
   late final _$_FullPostStoreActionController =
