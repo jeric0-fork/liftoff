@@ -27,7 +27,10 @@ class MyApp extends StatelessWidget {
         child: Consumer<AppTheme>(
           builder: (context, state, child) {
             return ObserverBuilder<ConfigStore>(
-                builder: (context, store) => MaterialApp(
+                builder: (context, store) {
+                  // Read synchronously so MobX subscribes to greyscaleMode changes.
+                  final greyscaleMode = store.greyscaleMode;
+                  return MaterialApp(
                     title: 'Liftoff',
                     supportedLocales: L10n.supportedLocales,
                     localizationsDelegates: l10nDelegates,
@@ -36,11 +39,12 @@ class MyApp extends StatelessWidget {
                     darkTheme: themeFactory(
                         primaryColor: state.primaryColorDark,
                         amoled: state.useAmoled,
-                        dark: true),
+                        dark: true,
+                        amoledTextSoftening: store.amoledTextSoftening),
                     locale: store.locale,
                     builder: (context, child) {
                       final content = child ?? const SizedBox.shrink();
-                      if (!store.greyscaleMode) return content;
+                      if (!greyscaleMode) return content;
                       // Saturation matrix keeps true OLED blacks at zero while muting accents.
                       return ColorFiltered(
                         colorFilter: const ColorFilter.matrix(<double>[
@@ -52,7 +56,8 @@ class MyApp extends StatelessWidget {
                         child: content,
                       );
                     },
-                    home: AppLinkHandler(const HomePage())));
+                    home: AppLinkHandler(const HomePage()));
+                });
           },
         ),
       ),
