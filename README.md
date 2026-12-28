@@ -1,10 +1,10 @@
-> **Note:** This is an unofficial, community-maintained fork of `liftoff-app/liftoff` (`v0.10.10`), updated as **v2.1.0** for Lemmy 0.19+ compatibility and modern Android.
+> **Note:** This is an unofficial, community-maintained fork of `liftoff-app/liftoff` (`v0.10.10`), updated as **v2.2.0** for Lemmy 0.19+ compatibility and modern Android.
 >
 > **Disclosure:** The fixes and new features in this fork were put together with AI assistance (vibe-coded) to bring the app back into working order for personal use, shared here in case anyone else misses Liftoff!.
 >
-> - **Latest APK:** See the `v2.1.0` Release page on the right.
+> - **Latest APK:** See the `v2.2.0` Release page on the right.
 > - **API client fork:** Uses `jeric0-fork/lemmy_api_client` (`main` branch).
-> - **Changes from upstream:** Lemmy 0.19+ auth/API fixes, password reveal toggle on login, in-community search, frosted-glass banner icons, and a home-screen account picker.
+> - **Changes from upstream:** Lemmy 0.19+ auth/API fixes, crash and security hardening, password reveal toggle on login, in-community search, frosted-glass banner icons, home-screen account picker, server-synced blocked users and communities (with post-menu unblock), and an opt-in **Low-noise UI** section (all defaults off: hide own/aggregate scores, muted unread dot, muted reply instances by origin host, 3-second send delay, greyscale mode, AMOLED text softening, flat pull-to-refresh, neutral session timer, and negative-score post filtering).
 > - **Sideloading:** Signed with a personal key, so it is separate from the original upstream/store builds.
 
 
