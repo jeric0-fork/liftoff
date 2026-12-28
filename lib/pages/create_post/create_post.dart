@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lemmy_api_client/v3.dart';
@@ -7,6 +9,7 @@ import '../../hooks/logged_in_action.dart';
 import '../../hooks/stores.dart';
 import '../../l10n/l10n.dart';
 import '../../stores/accounts_store.dart';
+import '../../stores/config_store.dart';
 import '../../util/async_store_listener.dart';
 import '../../util/extensions/spaced.dart';
 import '../../util/mobx_provider.dart';
@@ -35,11 +38,36 @@ class CreatePostPage extends HookWidget {
         instanceHost: context.read<CreatePostStore>().instanceHost,
         text: context.read<CreatePostStore>().body);
     final titleFocusNode = useFocusNode();
+    final sendDelayEnabled =
+        useStore((ConfigStore store) => store.sendDelayEnabled);
+    final countdown = useState<int?>(null);
+    final delayTimer = useRef<Timer?>(null);
+
+    useEffect(() => () => delayTimer.value?.cancel(), const []);
 
     handleSubmit(UserData userData) async {
-      if (formKey.currentState!.validate()) {
+      if (!formKey.currentState!.validate()) return;
+      if (!sendDelayEnabled) {
         await context.read<CreatePostStore>().submit(userData);
+        return;
       }
+      // 3-second countdown before submitting; Cancel restores draft.
+      countdown.value = 3;
+      delayTimer.value?.cancel();
+      delayTimer.value = Timer.periodic(
+        const Duration(seconds: 1),
+        (timer) {
+          final next = (countdown.value ?? 1) - 1;
+          if (next <= 0) {
+            timer.cancel();
+            delayTimer.value = null;
+            countdown.value = null;
+            context.read<CreatePostStore>().submit(userData);
+          } else {
+            countdown.value = next;
+          }
+        },
+      );
     }
 
     final title = ObserverBuilder<CreatePostStore>(
@@ -124,9 +152,19 @@ class CreatePostPage extends HookWidget {
                                   ),
                                 ),
                               ),
+                              if (countdown.value != null)
+                                TextButton(
+                                  onPressed: () {
+                                    delayTimer.value?.cancel();
+                                    delayTimer.value = null;
+                                    countdown.value = null;
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
                               ObserverBuilder<CreatePostStore>(
                                 builder: (context, store) => FilledButton(
-                                  onPressed: store.submitState.isLoading
+                                  onPressed: store.submitState.isLoading ||
+                                          countdown.value != null
                                       ? () {}
                                       : loggedInAction(handleSubmit),
                                   child: store.submitState.isLoading

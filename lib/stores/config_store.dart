@@ -92,6 +92,11 @@ abstract class _ConfigStore with Store {
   @JsonKey(defaultValue: false)
   bool hideUnreadBadge = false;
 
+  // Opt-in 3-second send delay on reply/post submit; cancel restores draft text.
+  @observable
+  @JsonKey(defaultValue: false)
+  bool sendDelayEnabled = false;
+
   @observable
   @JsonKey(defaultValue: true)
   bool blurNsfw = true;

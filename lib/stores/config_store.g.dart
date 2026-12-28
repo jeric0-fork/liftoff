@@ -19,6 +19,7 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..hideOwnScores = json['hideOwnScores'] as bool? ?? false
   ..hideAggregateScores = json['hideAggregateScores'] as bool? ?? false
   ..hideUnreadBadge = json['hideUnreadBadge'] as bool? ?? false
+  ..sendDelayEnabled = json['sendDelayEnabled'] as bool? ?? false
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -61,6 +62,7 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'hideOwnScores': instance.hideOwnScores,
       'hideAggregateScores': instance.hideAggregateScores,
       'hideUnreadBadge': instance.hideUnreadBadge,
+      'sendDelayEnabled': instance.sendDelayEnabled,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'blockedReplyInstances': instance.blockedReplyInstances,
@@ -277,6 +279,22 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set hideUnreadBadge(bool value) {
     _$hideUnreadBadgeAtom.reportWrite(value, super.hideUnreadBadge, () {
       super.hideUnreadBadge = value;
+    });
+  }
+
+  late final _$sendDelayEnabledAtom =
+      Atom(name: '_ConfigStore.sendDelayEnabled', context: context);
+
+  @override
+  bool get sendDelayEnabled {
+    _$sendDelayEnabledAtom.reportRead();
+    return super.sendDelayEnabled;
+  }
+
+  @override
+  set sendDelayEnabled(bool value) {
+    _$sendDelayEnabledAtom.reportWrite(value, super.sendDelayEnabled, () {
+      super.sendDelayEnabled = value;
     });
   }
 
@@ -607,6 +625,7 @@ showScores: ${showScores},
 hideOwnScores: ${hideOwnScores},
 hideAggregateScores: ${hideAggregateScores},
 hideUnreadBadge: ${hideUnreadBadge},
+sendDelayEnabled: ${sendDelayEnabled},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 blockedReplyInstances: ${blockedReplyInstances},

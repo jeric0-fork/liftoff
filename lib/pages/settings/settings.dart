@@ -1196,6 +1196,15 @@ class LowNoiseConfigPage extends StatelessWidget {
                 store.hideUnreadBadge = checked;
               },
             ),
+            // Opt-in 3s delay before sending replies/posts; defaults to off.
+            SwitchListTile.adaptive(
+              title: const Text('3-second send delay'),
+              subtitle: const Text('Tap Cancel during countdown to keep your draft'),
+              value: store.sendDelayEnabled,
+              onChanged: (checked) {
+                store.sendDelayEnabled = checked;
+              },
+            ),
             const Divider(),
             const _BlockedReplyInstancesSetting(),
           ],

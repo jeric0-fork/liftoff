@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:lemmy_api_client/v3.dart';
 
 import '../hooks/delayed_loading.dart';
 import '../hooks/logged_in_action.dart';
+import '../hooks/stores.dart';
 import '../l10n/l10n.dart';
 import '../stores/accounts_store.dart';
+import '../stores/config_store.dart';
 import '../util/text_color.dart';
 import 'editor/editor.dart';
 import 'markdown_mode_icon.dart';
@@ -38,6 +42,12 @@ class WriteComment extends HookWidget {
     final showFancy = useState(false);
     final delayed = useDelayedLoading();
     final loggedInAction = useLoggedInAction(post.instanceHost);
+    final sendDelayEnabled =
+        useStore((ConfigStore store) => store.sendDelayEnabled);
+    final countdown = useState<int?>(null);
+    final delayTimer = useRef<Timer?>(null);
+
+    useEffect(() => () => delayTimer.value?.cancel(), const []);
 
     final editorController = useEditorController(
       instanceHost: post.instanceHost,
@@ -67,7 +77,7 @@ class WriteComment extends HookWidget {
       );
     }();
 
-    handleSubmit(UserData userData) async {
+    sendNow(UserData userData) async {
       final api = LemmyApiV3(post.instanceHost);
 
       delayed.start();
@@ -98,9 +108,10 @@ class WriteComment extends HookWidget {
       delayed.cancel();
     }
 
+    // Drop outer parens to clear unnecessary_parenthesis lint while keeping ternary precedence.
     final titleText = _isEdit
         ? 'Editing comment'
-        : ('Replying to ${comment == null ? 'post' : 'comment'}');
+        : 'Replying to ${comment == null ? 'post' : 'comment'}';
 
     return Scaffold(
       appBar: AppBar(
@@ -131,10 +142,43 @@ class WriteComment extends HookWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
+                      if (countdown.value != null) ...[
+                        TextButton(
+                          onPressed: () {
+                            delayTimer.value?.cancel();
+                            delayTimer.value = null;
+                            countdown.value = null;
+                          },
+                          child: const Text('Cancel'),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       FilledButton(
-                        onPressed: delayed.pending
+                        onPressed: delayed.pending || countdown.value != null
                             ? () {}
-                            : loggedInAction(handleSubmit),
+                            : loggedInAction((userData) async {
+                                if (!sendDelayEnabled) {
+                                  await sendNow(userData);
+                                  return;
+                                }
+                                // 3-second countdown before submitting; Cancel restores draft.
+                                countdown.value = 3;
+                                delayTimer.value?.cancel();
+                                delayTimer.value = Timer.periodic(
+                                  const Duration(seconds: 1),
+                                  (timer) {
+                                    final next = (countdown.value ?? 1) - 1;
+                                    if (next <= 0) {
+                                      timer.cancel();
+                                      delayTimer.value = null;
+                                      countdown.value = null;
+                                      sendNow(userData);
+                                    } else {
+                                      countdown.value = next;
+                                    }
+                                  },
+                                );
+                              }),
                         child: delayed.loading
                             ? SizedBox(
                                 height: 20,

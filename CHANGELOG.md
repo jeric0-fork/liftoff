@@ -4,6 +4,7 @@
 - **Low-noise UI (`v2.2.0-s1`):** Dedicated Settings page with toggles to hide scores on own content, hide aggregate scores (display only; sorting unchanged), and show a muted unread dot instead of a count.
 - **Blocked communities sync and unblock (`v2.2.0-s2`, `v2.2.0-s3`):** Syncs server-side community blocks into local storage keyed by `actorId` (for cross-instance consistency), passes auth on single-post refreshes so server block state is returned, and toggles block/unblock directly in the post menu.
 - **Muted reply instances (`v2.2.0-s3`):** Opt-in client-side host list under Low-noise UI to hide replies and mentions from listed instances in Inbox and comment threads without placeholder stubs (DMs untouched; separate from post `instanceFilter`).
+- **3-second send delay (`v2.2.0-s5`):** Opt-in toggle under Low-noise UI (default off) adding a 3-second countdown before submitting replies and posts; tapping Cancel stops the timer and keeps your draft intact.
 
 ### Fixed
 - **Muted reply instances origin host (`v2.2.0-s4`):** Match `blockedReplyInstances` against `creator.originInstanceHost` instead of `comment.instanceHost` in Inbox and comment threads so federated replies from muted origin hosts are filtered reliably.
