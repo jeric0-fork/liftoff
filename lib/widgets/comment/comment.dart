@@ -218,11 +218,11 @@ class _CommentWidget extends HookWidget {
           onTap: store.selectable ? null : store.toggleCollapsed,
           child: Column(
             children: [
-              // Client-side host filter (#487) alongside user blocks; no placeholder stubs.
+              // Match author originInstanceHost (#487) so federated comments from muted hosts don't leak through; no placeholder stubs.
               if (!store.comment.creatorBlocked &&
                   !context.watch<AccountsStore>().isUserBlocked(creator.id) &&
                   !blockedReplyInstances.contains(
-                        comment.instanceHost.toLowerCase(),
+                        creator.originInstanceHost.toLowerCase(),
                       ))
                 WithSwipeActions(
                   actions: [

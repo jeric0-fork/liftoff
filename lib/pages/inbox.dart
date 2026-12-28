@@ -167,11 +167,11 @@ class InboxPage extends HookWidget {
                       page: page,
                       unreadOnly: unreadOnly.value,
                     ));
-                    // Filter replies by instance host client-side (#487); Lemmy has no per-user API for this.
+                    // Filter replies by author originInstanceHost (#487); comment.instanceHost can be the fetching server.
                     if (blockedReplyInstances.isEmpty) return items;
                     return items
-                        .where((cv) => !blockedReplyInstances
-                            .contains(cv.comment.instanceHost.toLowerCase()))
+                        .where((cv) => !blockedReplyInstances.contains(
+                            cv.creator.originInstanceHost.toLowerCase()))
                         .toList();
                   },
                   itemBuilder: (cv) => CommentWidget.fromCommentView(
@@ -193,11 +193,11 @@ class InboxPage extends HookWidget {
                       page: page,
                       unreadOnly: unreadOnly.value,
                     ));
-                    // Filter mentions by instance host client-side (#487); DMs remain untouched.
+                    // Filter mentions by author originInstanceHost (#487); DMs remain untouched.
                     if (blockedReplyInstances.isEmpty) return items;
                     return items
-                        .where((mv) => !blockedReplyInstances
-                            .contains(mv.comment.instanceHost.toLowerCase()))
+                        .where((mv) => !blockedReplyInstances.contains(
+                            mv.creator.originInstanceHost.toLowerCase()))
                         .toList();
                   },
                   itemBuilder: (umv) => CommentWidget.fromPersonMentionView(
