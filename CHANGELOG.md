@@ -1,3 +1,11 @@
+## v2.1.0 - 2026-12-28
+- Blocked user comment filtering and automatic startup sync via local cache (no placeholder stubs, survives pull-to-refresh)
+- Added opt-in "hide own scores" toggle in Settings (default off)
+- Fixed RangeError crash on empty comment lists
+- Fixed build-time refresh and null-safety crashes when opening posts via ap_id route
+- Disabled Android Auto Backup (android:allowBackup="false") to keep JWTs out of cloud backups
+- Hardened deep-link parsing, external URL scheme checks, account string splitting, and release-mode logging
+
 ## v0.10.10 - 2023-07-29
 - Fixed issues with video player
 - Show thumbnails in full height cards
