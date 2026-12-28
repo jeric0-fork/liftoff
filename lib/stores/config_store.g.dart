@@ -21,6 +21,9 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..hideUnreadBadge = json['hideUnreadBadge'] as bool? ?? false
   ..sendDelayEnabled = json['sendDelayEnabled'] as bool? ?? false
   ..greyscaleMode = json['greyscaleMode'] as bool? ?? false
+  ..amoledTextSoftening = json['amoledTextSoftening'] as bool? ?? false
+  ..flatPullToRefresh = json['flatPullToRefresh'] as bool? ?? false
+  ..sessionTimerMinutes = json['sessionTimerMinutes'] as int? ?? 0
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -65,6 +68,9 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'hideUnreadBadge': instance.hideUnreadBadge,
       'sendDelayEnabled': instance.sendDelayEnabled,
       'greyscaleMode': instance.greyscaleMode,
+      'amoledTextSoftening': instance.amoledTextSoftening,
+      'flatPullToRefresh': instance.flatPullToRefresh,
+      'sessionTimerMinutes': instance.sessionTimerMinutes,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'blockedReplyInstances': instance.blockedReplyInstances,
@@ -313,6 +319,53 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set greyscaleMode(bool value) {
     _$greyscaleModeAtom.reportWrite(value, super.greyscaleMode, () {
       super.greyscaleMode = value;
+    });
+  }
+  late final _$amoledTextSofteningAtom =
+      Atom(name: '_ConfigStore.amoledTextSoftening', context: context);
+
+  @override
+  bool get amoledTextSoftening {
+    _$amoledTextSofteningAtom.reportRead();
+    return super.amoledTextSoftening;
+  }
+
+  @override
+  set amoledTextSoftening(bool value) {
+    _$amoledTextSofteningAtom.reportWrite(value, super.amoledTextSoftening, () {
+      super.amoledTextSoftening = value;
+    });
+  }
+
+  late final _$flatPullToRefreshAtom =
+      Atom(name: '_ConfigStore.flatPullToRefresh', context: context);
+
+  @override
+  bool get flatPullToRefresh {
+    _$flatPullToRefreshAtom.reportRead();
+    return super.flatPullToRefresh;
+  }
+
+  @override
+  set flatPullToRefresh(bool value) {
+    _$flatPullToRefreshAtom.reportWrite(value, super.flatPullToRefresh, () {
+      super.flatPullToRefresh = value;
+    });
+  }
+
+  late final _$sessionTimerMinutesAtom =
+      Atom(name: '_ConfigStore.sessionTimerMinutes', context: context);
+
+  @override
+  int get sessionTimerMinutes {
+    _$sessionTimerMinutesAtom.reportRead();
+    return super.sessionTimerMinutes;
+  }
+
+  @override
+  set sessionTimerMinutes(int value) {
+    _$sessionTimerMinutesAtom.reportWrite(value, super.sessionTimerMinutes, () {
+      super.sessionTimerMinutes = value;
     });
   }
 
@@ -645,6 +698,9 @@ hideAggregateScores: ${hideAggregateScores},
 hideUnreadBadge: ${hideUnreadBadge},
 sendDelayEnabled: ${sendDelayEnabled},
 greyscaleMode: ${greyscaleMode},
+amoledTextSoftening: ${amoledTextSoftening},
+flatPullToRefresh: ${flatPullToRefresh},
+sessionTimerMinutes: ${sessionTimerMinutes},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 blockedReplyInstances: ${blockedReplyInstances},

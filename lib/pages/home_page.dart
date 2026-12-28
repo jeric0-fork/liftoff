@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../app_link_handler.dart';
 import '../hooks/stores.dart';
+import '../stores/config_store.dart';
 import '../util/extensions/brightness.dart';
 import 'communities_tab.dart';
 import 'create_post/create_post_fab.dart';
@@ -29,6 +31,45 @@ class HomePage extends HookWidget {
     final currentTab = useState(0);
     final snackBarShowing = useState(false);
     final accStore = useAccountsStore();
+    final sessionLimit = useStore((ConfigStore s) => s.sessionTimerMinutes);
+    final lifecycle = useAppLifecycleState();
+    final elapsedMinutes = useState(0);
+    final dismissedAt = useState<int?>(null);
+    final pausedAt = useRef<DateTime?>(null);
+
+    useEffect(() {
+      if (lifecycle == AppLifecycleState.paused ||
+          lifecycle == AppLifecycleState.detached) {
+        pausedAt.value ??= DateTime.now();
+      } else if (lifecycle == AppLifecycleState.resumed &&
+          pausedAt.value != null) {
+        final away = DateTime.now().difference(pausedAt.value!);
+        pausedAt.value = null;
+        if (away.inMinutes >= 5) {
+          elapsedMinutes.value = 0;
+          dismissedAt.value = null;
+        }
+      }
+      return null;
+    }, [lifecycle]);
+
+    useEffect(() {
+      if (sessionLimit <= 0) {
+        elapsedMinutes.value = 0;
+        dismissedAt.value = null;
+        return null;
+      }
+      final timer = Timer.periodic(const Duration(minutes: 1), (_) {
+        if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+          elapsedMinutes.value += 1;
+        }
+      });
+      return timer.cancel;
+    }, [sessionLimit, lifecycle]);
+
+    final showSessionMirror = sessionLimit > 0 &&
+        elapsedMinutes.value >= sessionLimit &&
+        dismissedAt.value != elapsedMinutes.value;
 
     useEffect(() {
       Future.microtask(
@@ -66,6 +107,32 @@ class HomePage extends HookWidget {
       extendBody: true,
       body: AppLinkHandler(Column(
         children: [
+          if (showSessionMirror)
+            SafeArea(
+              bottom: false,
+              child: Container(
+                width: double.infinity,
+                color: theme.colorScheme.surfaceContainerHighest,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${elapsedMinutes.value}m in this session',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 16),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      tooltip: 'Dismiss',
+                      onPressed: () =>
+                          dismissedAt.value = elapsedMinutes.value,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Expanded(
             child: WillPopScope(
                 onWillPop: () {

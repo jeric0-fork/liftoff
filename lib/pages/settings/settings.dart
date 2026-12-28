@@ -1214,6 +1214,47 @@ class LowNoiseConfigPage extends StatelessWidget {
                 store.greyscaleMode = checked;
               },
             ),
+            SwitchListTile.adaptive(
+              title: const Text('AMOLED text softening'),
+              subtitle: const Text('Tone down bright white text on OLED black'),
+              value: store.amoledTextSoftening,
+              onChanged: (checked) {
+                store.amoledTextSoftening = checked;
+              },
+            ),
+            SwitchListTile.adaptive(
+              title: const Text('Flat pull-to-refresh'),
+              subtitle: const Text('Lower elevation and muted refresh indicator'),
+              value: store.flatPullToRefresh,
+              onChanged: (checked) {
+                store.flatPullToRefresh = checked;
+              },
+            ),
+            ListTile(
+              title: const Text('Session timer'),
+              subtitle: const Text('Neutral elapsed-time reminder; no lockouts'),
+              trailing: SizedBox(
+                width: 120,
+                child: RadioPicker<int>(
+                  values: const [0, 15, 30, 45, 60],
+                  groupValue: store.sessionTimerMinutes,
+                  onChanged: (value) => store.sessionTimerMinutes = value,
+                  mapValueToString: (value) =>
+                      value == 0 ? 'Off' : '${value}m',
+                  buttonBuilder: (context, displayValue, onPressed) =>
+                      FilledButton(
+                    onPressed: onPressed,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(displayValue),
+                        const Icon(Icons.arrow_drop_down),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             const Divider(),
             const _BlockedReplyInstancesSetting(),
           ],

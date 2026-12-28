@@ -101,6 +101,15 @@ abstract class _ConfigStore with Store {
   @observable
   @JsonKey(defaultValue: false)
   bool greyscaleMode = false;
+  @observable
+  @JsonKey(defaultValue: false)
+  bool amoledTextSoftening = false;
+  @observable
+  @JsonKey(defaultValue: false)
+  bool flatPullToRefresh = false;
+  @observable
+  @JsonKey(defaultValue: 0)
+  int sessionTimerMinutes = 0;
 
   @observable
   @JsonKey(defaultValue: true)
