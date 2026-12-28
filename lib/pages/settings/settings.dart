@@ -1196,6 +1196,95 @@ class LowNoiseConfigPage extends StatelessWidget {
                 store.hideUnreadBadge = checked;
               },
             ),
+            const Divider(),
+            const _BlockedReplyInstancesSetting(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Client-side host list for hiding replies and mentions (#487).
+class _BlockedReplyInstancesSetting extends HookWidget {
+  const _BlockedReplyInstancesSetting();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = useTextEditingController();
+    final isValid = useListenableSelector(
+      controller,
+      () => controller.text.trim().isNotEmpty && !controller.text.contains(' '),
+    );
+
+    void addHost(ConfigStore store) {
+      final host = controller.text.trim().toLowerCase();
+      if (host.isEmpty) return;
+      if (!store.blockedReplyInstances.contains(host)) {
+        // Create a new List as in-place modifications don't get notified.
+        store.blockedReplyInstances = store.blockedReplyInstances.toList()
+          ..add(host);
+      }
+      controller.clear();
+    }
+
+    return ObserverBuilder<ConfigStore>(
+      builder: (context, store) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Muted reply instances',
+              style: TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Hide replies and mentions from these hosts (DMs untouched).',
+            ),
+            if (store.blockedReplyInstances.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 8, bottom: 8),
+                child: Text(
+                  'None',
+                  style: TextStyle(fontStyle: FontStyle.italic),
+                ),
+              )
+            else
+              Wrap(
+                spacing: 5,
+                children: store.blockedReplyInstances
+                    .map<InputChip>(
+                      (host) => InputChip(
+                        label: Text(host),
+                        onDeleted: () => store.blockedReplyInstances =
+                            store.blockedReplyInstances.toList()..remove(host),
+                      ),
+                    )
+                    .toList(),
+              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: TextField(
+                      controller: controller,
+                      decoration: const InputDecoration(
+                        hintText: 'e.g. example.com',
+                      ),
+                      onEditingComplete: () => addHost(store),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 15),
+                ElevatedButton(
+                  onPressed: isValid ? () => addHost(store) : null,
+                  child: const Text('Add'),
+                ),
+              ],
+            ),
           ],
         ),
       ),
