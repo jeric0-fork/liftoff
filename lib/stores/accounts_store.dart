@@ -139,11 +139,12 @@ class AccountsStore extends ChangeNotifier {
         .toList()
         .forEach(defaultAccounts.remove);
     if (defaultAccount != null) {
-      final instance = defaultAccount!.split('@')[1];
-      final username = defaultAccount!.split('@')[0];
-      // if instance or username doesn't exist, remove
-      if (!instances.contains(instance) ||
-          !usernamesFor(instance).contains(username)) {
+      final parts = defaultAccount!.split('@');
+      if (parts.length != 2 ||
+          parts[0].isEmpty ||
+          parts[1].isEmpty ||
+          !instances.contains(parts[1]) ||
+          !usernamesFor(parts[1]).contains(parts[0])) {
         defaultAccount = null;
       }
     }
@@ -173,9 +174,15 @@ class AccountsStore extends ChangeNotifier {
     }
   }
 
-  String? get defaultUsername => defaultAccount?.split('@')[0];
+  String? get defaultUsername {
+    final parts = defaultAccount?.split('@');
+    return (parts != null && parts.length == 2) ? parts[0] : null;
+  }
 
-  String? get defaultInstanceHost => defaultAccount?.split('@')[1];
+  String? get defaultInstanceHost {
+    final parts = defaultAccount?.split('@');
+    return (parts != null && parts.length == 2) ? parts[1] : null;
+  }
 
   UserData? get defaultUserData {
     if (defaultAccount == null) {

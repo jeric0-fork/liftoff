@@ -39,11 +39,13 @@ Future<void> mainCommon(AppConfig appConfig) async {
 }
 
 void _setupLogger(AppConfig appConfig, LogConsolePageStore logConsoleStore) {
-  Logger.root.level = Level.ALL;
+  Logger.root.level = appConfig.debugMode ? Level.ALL : Level.WARNING;
 
   Logger.root.onRecord.listen((logRecord) {
-    // ignore: avoid_print
-    print(logRecord);
+    if (appConfig.debugMode) {
+      // ignore: avoid_print
+      print(logRecord);
+    }
     logConsoleStore.addLog(logRecord);
   });
 
