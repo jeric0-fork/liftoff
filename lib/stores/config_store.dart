@@ -100,6 +100,9 @@ abstract class _ConfigStore with Store {
   @JsonKey(defaultValue: <String>[])
   List<String> instanceFilter = [];
 
+  // Opt-in client-side host filter for replies/mentions (#487); separate from post instanceFilter.
+  List<String> blockedReplyInstances = [];
+
   @observable
   @JsonKey(defaultValue: true)
   bool showThumbnail = true;

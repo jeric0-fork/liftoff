@@ -144,6 +144,8 @@ class _CommentWidget extends HookWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bodyFontSize = useStore((ConfigStore store) => store.commentBodySize);
+    final blockedReplyInstances = useStore(
+        (ConfigStore store) => store.blockedReplyInstances);
     final loggedInAction = useLoggedInActionForComment();
 
     final body = ObserverBuilder<CommentStore>(
@@ -216,8 +218,12 @@ class _CommentWidget extends HookWidget {
           onTap: store.selectable ? null : store.toggleCollapsed,
           child: Column(
             children: [
+              // Client-side host filter (#487) alongside user blocks; no placeholder stubs.
               if (!store.comment.creatorBlocked &&
-                  !context.watch<AccountsStore>().isUserBlocked(creator.id))
+                  !context.watch<AccountsStore>().isUserBlocked(creator.id) &&
+                  !blockedReplyInstances.contains(
+                        comment.instanceHost.toLowerCase(),
+                      ))
                 WithSwipeActions(
                   actions: [
                     CommentUpvoteAction(comment: store, context: context),

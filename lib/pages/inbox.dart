@@ -9,6 +9,7 @@ import '../hooks/delayed_loading.dart';
 import '../hooks/infinite_scroll.dart';
 import '../hooks/stores.dart';
 import '../l10n/l10n.dart';
+import '../stores/config_store.dart';
 import '../util/delayed_action.dart';
 import '../util/extensions/api.dart';
 import '../util/goto.dart';
@@ -34,6 +35,8 @@ class InboxPage extends HookWidget {
     final selected = useState(accStore.defaultInstanceHost);
     final theme = Theme.of(context);
     final isc = useInfiniteScrollController();
+    final blockedReplyInstances = useStore(
+        (ConfigStore store) => store.blockedReplyInstances);
     final unreadOnly = useState(true);
     final currentTab = useState(0);
 
@@ -156,15 +159,21 @@ class InboxPage extends HookWidget {
                   noItems: const Text('no replies'),
                   controller: isc,
                   defaultSort: SortType.new_,
-                  fetcher: (page, batchSize, sortType) =>
-                      LemmyApiV3(selectedInstance).run(GetReplies(
-                    auth:
-                        accStore.defaultUserDataFor(selectedInstance)!.jwt.raw,
-                    sort: sortType,
-                    limit: batchSize,
-                    page: page,
-                    unreadOnly: unreadOnly.value,
-                  )),
+                  fetcher: (page, batchSize, sortType) async {
+                    final items = await LemmyApiV3(selectedInstance).run(GetReplies(
+                      auth: accStore.defaultUserDataFor(selectedInstance)!.jwt.raw,
+                      sort: sortType,
+                      limit: batchSize,
+                      page: page,
+                      unreadOnly: unreadOnly.value,
+                    ));
+                    // Filter replies by instance host client-side (#487); Lemmy has no per-user API for this.
+                    if (blockedReplyInstances.isEmpty) return items;
+                    return items
+                        .where((cv) => !blockedReplyInstances
+                            .contains(cv.comment.instanceHost.toLowerCase()))
+                        .toList();
+                  },
                   itemBuilder: (cv) => CommentWidget.fromCommentView(
                     cv,
                     canBeMarkedAsRead: true,
@@ -176,15 +185,21 @@ class InboxPage extends HookWidget {
                   noItems: const Text('no mentions'),
                   controller: isc,
                   defaultSort: SortType.new_,
-                  fetcher: (page, batchSize, sortType) =>
-                      LemmyApiV3(selectedInstance).run(GetPersonMentions(
-                    auth:
-                        accStore.defaultUserDataFor(selectedInstance)!.jwt.raw,
-                    sort: sortType,
-                    limit: batchSize,
-                    page: page,
-                    unreadOnly: unreadOnly.value,
-                  )),
+                  fetcher: (page, batchSize, sortType) async {
+                    final items = await LemmyApiV3(selectedInstance).run(GetPersonMentions(
+                      auth: accStore.defaultUserDataFor(selectedInstance)!.jwt.raw,
+                      sort: sortType,
+                      limit: batchSize,
+                      page: page,
+                      unreadOnly: unreadOnly.value,
+                    ));
+                    // Filter mentions by instance host client-side (#487); DMs remain untouched.
+                    if (blockedReplyInstances.isEmpty) return items;
+                    return items
+                        .where((mv) => !blockedReplyInstances
+                            .contains(mv.comment.instanceHost.toLowerCase()))
+                        .toList();
+                  },
                   itemBuilder: (umv) => CommentWidget.fromPersonMentionView(
                     umv,
                     hideOnRead: unreadOnly.value,

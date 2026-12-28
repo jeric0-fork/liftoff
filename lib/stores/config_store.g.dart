@@ -24,6 +24,10 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
           ?.map((e) => e as String)
           .toList() ??
       []
+  ..blockedReplyInstances = (json['blockedReplyInstances'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      []
   ..showThumbnail = json['showThumbnail'] as bool? ?? true
   ..autoPlayVideo = json['autoPlayVideo'] as bool? ?? true
   ..autoMuteVideo = json['autoMuteVideo'] as bool? ?? true
@@ -59,6 +63,7 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'hideUnreadBadge': instance.hideUnreadBadge,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
+      'blockedReplyInstances': instance.blockedReplyInstances,
       'showThumbnail': instance.showThumbnail,
       'autoPlayVideo': instance.autoPlayVideo,
       'autoMuteVideo': instance.autoMuteVideo,
@@ -304,6 +309,22 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set instanceFilter(List<String> value) {
     _$instanceFilterAtom.reportWrite(value, super.instanceFilter, () {
       super.instanceFilter = value;
+    });
+  }
+
+  late final _$blockedReplyInstancesAtom =
+      Atom(name: '_ConfigStore.blockedReplyInstances', context: context);
+
+  @override
+  List<String> get blockedReplyInstances {
+    _$blockedReplyInstancesAtom.reportRead();
+    return super.blockedReplyInstances;
+  }
+
+  @override
+  set blockedReplyInstances(List<String> value) {
+    _$blockedReplyInstancesAtom.reportWrite(value, super.blockedReplyInstances, () {
+      super.blockedReplyInstances = value;
     });
   }
 
@@ -588,6 +609,7 @@ hideAggregateScores: ${hideAggregateScores},
 hideUnreadBadge: ${hideUnreadBadge},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
+blockedReplyInstances: ${blockedReplyInstances},
 showThumbnail: ${showThumbnail},
 autoPlayVideo: ${autoPlayVideo},
 autoMuteVideo: ${autoMuteVideo},
