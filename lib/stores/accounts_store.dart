@@ -190,6 +190,9 @@ class AccountsStore extends ChangeNotifier {
     }
 
     final userTag = defaultAccount!.split('@');
+    if (userTag.length != 2 || userTag[0].isEmpty || userTag[1].isEmpty) {
+      return null;
+    }
     return accounts[userTag[1]]?[userTag[0]];
   }
 
