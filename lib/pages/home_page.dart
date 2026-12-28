@@ -45,6 +45,7 @@ class HomePage extends HookWidget {
           pausedAt.value != null) {
         final away = DateTime.now().difference(pausedAt.value!);
         pausedAt.value = null;
+        // Reset after 5+ minutes away so quick app switches keep the session count.
         if (away.inMinutes >= 5) {
           elapsedMinutes.value = 0;
           dismissedAt.value = null;
@@ -67,6 +68,7 @@ class HomePage extends HookWidget {
       return timer.cancel;
     }, [sessionLimit, lifecycle]);
 
+    // Track dismissedAt against elapsedMinutes so dismissing hides the current minute without disabling the timer.
     final showSessionMirror = sessionLimit > 0 &&
         elapsedMinutes.value >= sessionLimit &&
         dismissedAt.value != elapsedMinutes.value;

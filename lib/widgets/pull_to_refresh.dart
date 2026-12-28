@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../stores/config_store.dart';
+import '../util/observer_consumers.dart';
+
 class PullToRefresh extends StatelessWidget {
   final RefreshCallback onRefresh;
   final Widget child;
@@ -13,17 +16,26 @@ class PullToRefresh extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Flat, low-key refresh cue to avoid harsh OLED flash/bounce.
-    return RefreshIndicator(
-      elevation: 0,
-      displacement: 32,
-      backgroundColor: Theme.of(context).canvasColor,
-      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
-      onRefresh: () async {
-        await HapticFeedback.mediumImpact();
-        await onRefresh();
+    return ObserverBuilder<ConfigStore>(
+      builder: (context, store) {
+        final flat = store.flatPullToRefresh;
+        // Flat, low-key refresh cue with no haptics to avoid OLED flash and slot-machine feedback.
+        return RefreshIndicator(
+          elevation: flat ? 0 : 2,
+          displacement: flat ? 32 : 40,
+          backgroundColor: flat ? Theme.of(context).canvasColor : null,
+          color: flat
+              ? Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75)
+              : null,
+          onRefresh: () async {
+            if (!flat) {
+              await HapticFeedback.mediumImpact();
+            }
+            await onRefresh();
+          },
+          child: child,
+        );
       },
-      child: child,
     );
   }
 }
