@@ -5,6 +5,9 @@
 - **Blocked communities sync and unblock (`v2.2.0-s2`, `v2.2.0-s3`):** Syncs server-side community blocks into local storage keyed by `actorId` (for cross-instance consistency), passes auth on single-post refreshes so server block state is returned, and toggles block/unblock directly in the post menu.
 - **Muted reply instances (`v2.2.0-s3`):** Opt-in client-side host list under Low-noise UI to hide replies and mentions from listed instances in Inbox and comment threads without placeholder stubs (DMs untouched; separate from post `instanceFilter`).
 
+### Fixed
+- **Muted reply instances origin host (`v2.2.0-s4`):** Match `blockedReplyInstances` against `creator.originInstanceHost` instead of `comment.instanceHost` in Inbox and comment threads so federated replies from muted origin hosts are filtered reliably.
+
 ## v2.1.0 - 2026-12-28
 - Blocked user comment filtering and automatic startup sync via local cache (no placeholder stubs, survives pull-to-refresh)
 - Added opt-in "hide own scores" toggle in Settings (default off)
