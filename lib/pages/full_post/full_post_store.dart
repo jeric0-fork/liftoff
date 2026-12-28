@@ -93,6 +93,7 @@ abstract class _FullPostStore with Store {
 
   @action
   Future<void> refresh([UserData? userData]) async {
+    // Pass auth so single-post refreshes return your server-side block state.
     final result =
         await fullPostState.runLemmy(instanceHost, GetPost(id: postId, auth: userData?.jwt.raw));
 

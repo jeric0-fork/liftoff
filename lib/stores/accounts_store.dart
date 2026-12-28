@@ -62,6 +62,7 @@ class AccountsStore extends ChangeNotifier {
     }
   }
 
+  // Keyed by actorId rather than numeric IDs, which differ across federated instances.
   @protected
   List<String> blockedCommunityActorIds = [];
 
