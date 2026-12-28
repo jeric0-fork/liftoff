@@ -4,7 +4,11 @@
 >
 > - **Latest APK:** See the `v2.2.0` Release page on the right.
 > - **API client fork:** Uses `jeric0-fork/lemmy_api_client` (`main` branch).
-> - **Changes from upstream:** Lemmy 0.19+ auth/API fixes, crash and security hardening, password reveal toggle on login, in-community search, frosted-glass banner icons, home-screen account picker, server-synced blocked users and communities (with post-menu unblock), and an opt-in **Low-noise UI** section (all defaults off: hide own/aggregate scores, muted unread dot, muted reply instances by origin host, 3-second send delay, greyscale mode, AMOLED text softening, flat pull-to-refresh, neutral session timer, and negative-score post filtering).
+> - **Changes from upstream:**
+>   - Lemmy 0.19+ auth/API fixes, crash and security hardening, and modern Android build support.
+>   - Password reveal on login, in-community search, frosted-glass banner icons, and home-screen account picker.
+>   - Server-synced blocked users and communities (with post-menu unblock).
+>   - Opt-in **Low-noise UI** (all defaults off): hide own/aggregate scores, muted unread dot, muted reply instances by origin host, 3s send delay, greyscale mode, AMOLED text softening, flat pull-to-refresh, neutral session timer, and negative-score post filtering.
 > - **Sideloading:** Signed with a personal key, so it is separate from the original upstream/store builds.
 
 
