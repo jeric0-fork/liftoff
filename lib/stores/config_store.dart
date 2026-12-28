@@ -112,6 +112,10 @@ abstract class _ConfigStore with Store {
   int sessionTimerMinutes = 0;
 
   @observable
+  @JsonKey(defaultValue: false)
+  bool hideNegativeScorePosts = false;
+
+  @observable
   @JsonKey(defaultValue: true)
   bool blurNsfw = true;
 

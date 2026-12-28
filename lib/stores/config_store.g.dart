@@ -24,6 +24,7 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..amoledTextSoftening = json['amoledTextSoftening'] as bool? ?? false
   ..flatPullToRefresh = json['flatPullToRefresh'] as bool? ?? false
   ..sessionTimerMinutes = json['sessionTimerMinutes'] as int? ?? 0
+  ..hideNegativeScorePosts = json['hideNegativeScorePosts'] as bool? ?? false
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -71,6 +72,7 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'amoledTextSoftening': instance.amoledTextSoftening,
       'flatPullToRefresh': instance.flatPullToRefresh,
       'sessionTimerMinutes': instance.sessionTimerMinutes,
+      'hideNegativeScorePosts': instance.hideNegativeScorePosts,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'blockedReplyInstances': instance.blockedReplyInstances,
@@ -366,6 +368,22 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set sessionTimerMinutes(int value) {
     _$sessionTimerMinutesAtom.reportWrite(value, super.sessionTimerMinutes, () {
       super.sessionTimerMinutes = value;
+    });
+  }
+
+  late final _$hideNegativeScorePostsAtom =
+      Atom(name: '_ConfigStore.hideNegativeScorePosts', context: context);
+
+  @override
+  bool get hideNegativeScorePosts {
+    _$hideNegativeScorePostsAtom.reportRead();
+    return super.hideNegativeScorePosts;
+  }
+
+  @override
+  set hideNegativeScorePosts(bool value) {
+    _$hideNegativeScorePostsAtom.reportWrite(value, super.hideNegativeScorePosts, () {
+      super.hideNegativeScorePosts = value;
     });
   }
 
@@ -701,6 +719,7 @@ greyscaleMode: ${greyscaleMode},
 amoledTextSoftening: ${amoledTextSoftening},
 flatPullToRefresh: ${flatPullToRefresh},
 sessionTimerMinutes: ${sessionTimerMinutes},
+hideNegativeScorePosts: ${hideNegativeScorePosts},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 blockedReplyInstances: ${blockedReplyInstances},

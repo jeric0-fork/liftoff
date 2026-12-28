@@ -442,6 +442,8 @@ class InfiniteHomeList extends HookWidget {
     final accStore = useAccountsStore();
     final instanceFilter =
         useStore((ConfigStore store) => store.instanceFilter);
+    final hideNegativeScorePosts =
+        useStore((ConfigStore store) => store.hideNegativeScorePosts);
 
     /// fetches post from many instances at once and combines them into a single
     /// list
@@ -485,8 +487,19 @@ class InfiniteHomeList extends HookWidget {
       // We assume here that the total list even filtered will be longer
       // than `limit` posts long. If not then the lists ends here.
 
-      final filtered = unfilteredPosts.where((e) => instanceFilter.every((b) =>
-          !e.postView.community.originInstanceHost.toLowerCase().contains(b)));
+      final filtered = unfilteredPosts.where((e) {
+        final hostOk = instanceFilter.every((b) =>
+            !e.postView.community.originInstanceHost.toLowerCase().contains(b));
+        if (!hostOk) return false;
+        // Spare pinned/featured posts so community announcements stay visible (#519).
+        if (hideNegativeScorePosts &&
+            e.postView.counts.score < 0 &&
+            !e.postView.post.featuredCommunity &&
+            !e.postView.post.featuredLocal) {
+          return false;
+        }
+        return true;
+      });
 
       return filtered.toList();
     }
@@ -512,8 +525,19 @@ class InfiniteHomeList extends HookWidget {
             auth: accStore.defaultUserDataFor(instanceHost)?.jwt.raw,
           ))
           .toPostStores();
-      final filtered = unfilteredPosts.where((e) => instanceFilter.every((b) =>
-          !e.postView.community.originInstanceHost.toLowerCase().contains(b)));
+      final filtered = unfilteredPosts.where((e) {
+        final hostOk = instanceFilter.every((b) =>
+            !e.postView.community.originInstanceHost.toLowerCase().contains(b));
+        if (!hostOk) return false;
+        // Spare pinned/featured posts so community announcements stay visible (#519).
+        if (hideNegativeScorePosts &&
+            e.postView.counts.score < 0 &&
+            !e.postView.post.featuredCommunity &&
+            !e.postView.post.featuredLocal) {
+          return false;
+        }
+        return true;
+      });
 
       return filtered.toList();
     }

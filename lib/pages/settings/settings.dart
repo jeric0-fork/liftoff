@@ -1255,6 +1255,14 @@ class LowNoiseConfigPage extends StatelessWidget {
                 ),
               ),
             ),
+            SwitchListTile.adaptive(
+              title: const Text('Filter negative-score posts'),
+              subtitle: const Text('Hide posts below 0 (keeps pinned/featured)'),
+              value: store.hideNegativeScorePosts,
+              onChanged: (checked) {
+                store.hideNegativeScorePosts = checked;
+              },
+            ),
             const Divider(),
             const _BlockedReplyInstancesSetting(),
           ],
