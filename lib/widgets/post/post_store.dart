@@ -110,12 +110,12 @@ abstract class _PostStore with Store {
   }
 
   @action
-  Future<void> blockCommunity(UserData userData) async {
+  Future<void> blockCommunity(UserData userData, {bool block = true}) async {
     await communityBlockingState.runLemmy(
         postView.post.instanceHost,
         BlockCommunity(
             communityId: postView.community.id,
-            block: true,
+            block: block,
             auth: userData.jwt.raw));
   }
 

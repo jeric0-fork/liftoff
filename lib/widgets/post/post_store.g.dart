@@ -91,9 +91,9 @@ mixin _$PostStore on _PostStore, Store {
       AsyncAction('_PostStore.blockCommunity', context: context);
 
   @override
-  Future<void> blockCommunity(UserData userData) {
+  Future<void> blockCommunity(UserData userData, {bool block = true}) {
     return _$blockCommunityAsyncAction
-        .run(() => super.blockCommunity(userData));
+        .run(() => super.blockCommunity(userData, block: block));
   }
 
   late final _$_voteAsyncAction =

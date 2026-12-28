@@ -38,6 +38,7 @@ class AccountsStore extends ChangeNotifier {
   late Map<String, int> notificationCount = {};
 
   static const _blockedUsersPrefsKey = 'v1:blockedUserIds';
+  static const _blockedCommunitiesPrefsKey = 'v1:blockedCommunityIds';
 
   @protected
   List<int> blockedUserIds = [];
@@ -61,6 +62,30 @@ class AccountsStore extends ChangeNotifier {
     }
   }
 
+  @protected
+  List<int> blockedCommunityIds = [];
+
+  bool isCommunityBlocked(int id) => blockedCommunityIds.contains(id);
+
+  Future<void> blockCommunityId(int id) async {
+    if (!blockedCommunityIds.contains(id)) {
+      blockedCommunityIds.add(id);
+      final prefs = await _prefs;
+      await prefs.setString(
+          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+      notifyListeners();
+    }
+  }
+
+  Future<void> unblockCommunityId(int id) async {
+    if (blockedCommunityIds.remove(id)) {
+      final prefs = await _prefs;
+      await prefs.setString(
+          _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+      notifyListeners();
+    }
+  }
+
   /// Syncs existing server-side person blocks into the local blockedUserIds list.
   Future<void> syncBlockedUsers() async {
     final user = defaultUserData;
@@ -77,9 +102,25 @@ class AccountsStore extends ChangeNotifier {
           changed = true;
         }
       }
+      final serverCommunityIds =
+          site.myUser?.communityBlocks.map((b) => b.community.id) ?? const [];
+      var communitiesChanged = false;
+      for (final id in serverCommunityIds) {
+        if (!blockedCommunityIds.contains(id)) {
+          blockedCommunityIds.add(id);
+          communitiesChanged = true;
+        }
+      }
       if (changed) {
         final prefs = await _prefs;
         await prefs.setString(_blockedUsersPrefsKey, jsonEncode(blockedUserIds));
+      }
+      if (communitiesChanged) {
+        final prefs = await _prefs;
+        await prefs.setString(
+            _blockedCommunitiesPrefsKey, jsonEncode(blockedCommunityIds));
+      }
+      if (changed || communitiesChanged) {
         notifyListeners();
       }
     } catch (_) {
@@ -113,6 +154,11 @@ class AccountsStore extends ChangeNotifier {
     final blockedRaw = prefs.getString(_blockedUsersPrefsKey);
     if (blockedRaw != null) {
       store.blockedUserIds = (jsonDecode(blockedRaw) as List<dynamic>).cast<int>();
+    }
+    final blockedCommunitiesRaw = prefs.getString(_blockedCommunitiesPrefsKey);
+    if (blockedCommunitiesRaw != null) {
+      store.blockedCommunityIds =
+          (jsonDecode(blockedCommunitiesRaw) as List<dynamic>).cast<int>();
     }
     return store;
   }
