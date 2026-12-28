@@ -43,8 +43,10 @@ Future<void> _launchCustomTab(BuildContext context, String link) async {
   } catch (e) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(e.toString())));
-    await ul.launchUrl(Uri.parse(link),
-        mode: ul.LaunchMode.externalApplication);
+    final uri = Uri.tryParse(link);
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+      await ul.launchUrl(uri, mode: ul.LaunchMode.externalApplication);
+    }
   }
 }
 
@@ -65,6 +67,11 @@ Future<void> linkLauncher({
   // Format: !liftoff@lemmy.world
   if (url.startsWith('!')) {
     final splitCommunityName = url.replaceAll(RegExp('!'), '').split('@');
+    if (splitCommunityName.length < 2 ||
+        splitCommunityName[0].isEmpty ||
+        splitCommunityName[1].isEmpty) {
+      return;
+    }
     await Navigator.of(context).push(CommunityPage.fromNameRoute(
         splitCommunityName[1], splitCommunityName[0]));
     return;
@@ -74,6 +81,11 @@ Future<void> linkLauncher({
   // Format: @user@lemmy.world
   if (url.startsWith('@')) {
     final usernameSplit = url.replaceFirst(RegExp('@'), '').split('@');
+    if (usernameSplit.length < 2 ||
+        usernameSplit[0].isEmpty ||
+        usernameSplit[1].isEmpty) {
+      return;
+    }
     push(() => UserPage.fromName(
         instanceHost: usernameSplit[1], username: usernameSplit[0]));
     return;
@@ -86,13 +98,13 @@ Future<void> linkLauncher({
   }
 
   // CHECK IF LINK TO USER
-  if (url.startsWith('/u/')) {
+  if (url.startsWith('/u/') && chonks.length >= 3 && chonks[2].isNotEmpty) {
     return push(() =>
         UserPage.fromName(instanceHost: instanceHost, username: chonks[2]));
   }
 
   // CHECK IF LINK TO COMMUNITY
-  if (url.startsWith('/c/')) {
+  if (url.startsWith('/c/') && chonks.length >= 3 && chonks[2].isNotEmpty) {
     await Navigator.of(context)
         .push(CommunityPage.fromNameRoute(instanceHost, chonks[2]));
     return;
@@ -108,22 +120,26 @@ Future<void> linkLauncher({
 
   if (matchedInstance != null && instances.any((e) => e == match?.group(1))) {
     if (rest == null || rest.isEmpty || rest == '/') {
-      return Navigator.of(context).push<void>(InstancePage.route(instanceHost));
+      return Navigator.of(context)
+          .push<void>(InstancePage.route(matchedInstance));
     }
     final split = rest.split('/');
+    if (split.length < 2) return;
     switch (split[1]) {
       case 'c':
+        if (split.length < 3 || split[2].isEmpty) return;
         return goToCommunity.byName(context, matchedInstance, split[2]);
 
       case 'u':
+        if (split.length < 3 || split[2].isEmpty) return;
         return goToUser.byName(context, matchedInstance, split[2]);
 
       case 'post':
-        if (split.length == 3) {
-          return goToPost(context, matchedInstance, int.parse(split[2]));
-        } else if (split.length == 5) {
-          // TODO: post with focus on comment thread
-          return goToPost(context, matchedInstance, int.parse(split[2]));
+        if (split.length == 3 || split.length == 5) {
+          final postId = int.tryParse(split[2]);
+          if (postId != null) {
+            return goToPost(context, matchedInstance, postId);
+          }
         }
         break;
 

@@ -32,7 +32,11 @@ class AppLinkHandler extends HookWidget {
       // Otherwise Navigator.of(context) will throw an error.
       Future.delayed(Duration.zero, () {
         _appLinks.allUriLinkStream.listen((uri) {
-          final [operation, target] = uri.pathSegments;
+          if (!context.mounted || uri.host.isEmpty) return;
+          final segments = uri.pathSegments;
+          if (segments.length < 2) return;
+          final operation = segments[0];
+          final target = segments[1];
           switch (operation) {
             case 'c':
               goToCommunity.byName(context, uri.host, target);
@@ -41,7 +45,10 @@ class AppLinkHandler extends HookWidget {
               goToUser.byName(context, uri.host, target);
               break;
             case 'post':
-              goToPost(context, uri.host, int.parse(target));
+              final postId = int.tryParse(target);
+              if (postId != null) {
+                goToPost(context, uri.host, postId);
+              }
               break;
             default:
             // not supported -- ignore it.
