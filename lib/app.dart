@@ -38,6 +38,20 @@ class MyApp extends StatelessWidget {
                         amoled: state.useAmoled,
                         dark: true),
                     locale: store.locale,
+                    builder: (context, child) {
+                      final content = child ?? const SizedBox.shrink();
+                      if (!store.greyscaleMode) return content;
+                      // Saturation matrix keeps true OLED blacks at zero while muting accents.
+                      return ColorFiltered(
+                        colorFilter: const ColorFilter.matrix(<double>[
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0,      0,      0,      1, 0,
+                        ]),
+                        child: content,
+                      );
+                    },
                     home: AppLinkHandler(const HomePage())));
           },
         ),

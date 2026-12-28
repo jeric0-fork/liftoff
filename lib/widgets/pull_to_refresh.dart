@@ -13,7 +13,12 @@ class PullToRefresh extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Flat, low-key refresh cue to avoid harsh OLED flash/bounce.
     return RefreshIndicator(
+      elevation: 0,
+      displacement: 32,
+      backgroundColor: Theme.of(context).canvasColor,
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
       onRefresh: () async {
         await HapticFeedback.mediumImpact();
         await onRefresh();

@@ -97,6 +97,11 @@ abstract class _ConfigStore with Store {
   @JsonKey(defaultValue: false)
   bool sendDelayEnabled = false;
 
+  // Opt-in greyscale/desaturation filter; preserves true OLED black surfaces.
+  @observable
+  @JsonKey(defaultValue: false)
+  bool greyscaleMode = false;
+
   @observable
   @JsonKey(defaultValue: true)
   bool blurNsfw = true;

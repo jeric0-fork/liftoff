@@ -1205,6 +1205,15 @@ class LowNoiseConfigPage extends StatelessWidget {
                 store.sendDelayEnabled = checked;
               },
             ),
+            // Opt-in OLED-friendly desaturation; off by default.
+            SwitchListTile.adaptive(
+              title: const Text('Greyscale mode'),
+              subtitle: const Text('Desaturate UI while keeping OLED blacks'),
+              value: store.greyscaleMode,
+              onChanged: (checked) {
+                store.greyscaleMode = checked;
+              },
+            ),
             const Divider(),
             const _BlockedReplyInstancesSetting(),
           ],

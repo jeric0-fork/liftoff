@@ -21,6 +21,11 @@ ThemeData themeFactory(
   final canvasColor = amoled ? Colors.black : theme.canvasColor;
   final cardColor = amoled ? Colors.black : theme.cardColor;
   final splashColor = amoled ? Colors.black : theme.splashColor;
+  // Soften bright text on OLED black to cut halation while keeping surfaces black.
+  final onSurfaceColor = amoled ? const Color(0xFFD6D6D6) : theme.colorScheme.onSurface;
+  final textTheme = amoled
+      ? theme.textTheme.apply(bodyColor: onSurfaceColor, displayColor: onSurfaceColor)
+      : theme.textTheme;
 
   return theme.copyWith(
     pageTransitionsTheme: const PageTransitionsTheme(
@@ -30,6 +35,7 @@ ThemeData themeFactory(
         TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
       },
     ),
+    textTheme: textTheme,
     scaffoldBackgroundColor: backgroundColor,
     canvasColor: canvasColor,
     cardColor: cardColor,

@@ -20,6 +20,7 @@ ConfigStore _$ConfigStoreFromJson(Map<String, dynamic> json) => ConfigStore()
   ..hideAggregateScores = json['hideAggregateScores'] as bool? ?? false
   ..hideUnreadBadge = json['hideUnreadBadge'] as bool? ?? false
   ..sendDelayEnabled = json['sendDelayEnabled'] as bool? ?? false
+  ..greyscaleMode = json['greyscaleMode'] as bool? ?? false
   ..blurNsfw = json['blurNsfw'] as bool? ?? true
   ..instanceFilter = (json['instanceFilter'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -63,6 +64,7 @@ Map<String, dynamic> _$ConfigStoreToJson(ConfigStore instance) =>
       'hideAggregateScores': instance.hideAggregateScores,
       'hideUnreadBadge': instance.hideUnreadBadge,
       'sendDelayEnabled': instance.sendDelayEnabled,
+      'greyscaleMode': instance.greyscaleMode,
       'blurNsfw': instance.blurNsfw,
       'instanceFilter': instance.instanceFilter,
       'blockedReplyInstances': instance.blockedReplyInstances,
@@ -295,6 +297,22 @@ mixin _$ConfigStore on _ConfigStore, Store {
   set sendDelayEnabled(bool value) {
     _$sendDelayEnabledAtom.reportWrite(value, super.sendDelayEnabled, () {
       super.sendDelayEnabled = value;
+    });
+  }
+
+  late final _$greyscaleModeAtom =
+      Atom(name: '_ConfigStore.greyscaleMode', context: context);
+
+  @override
+  bool get greyscaleMode {
+    _$greyscaleModeAtom.reportRead();
+    return super.greyscaleMode;
+  }
+
+  @override
+  set greyscaleMode(bool value) {
+    _$greyscaleModeAtom.reportWrite(value, super.greyscaleMode, () {
+      super.greyscaleMode = value;
     });
   }
 
@@ -626,6 +644,7 @@ hideOwnScores: ${hideOwnScores},
 hideAggregateScores: ${hideAggregateScores},
 hideUnreadBadge: ${hideUnreadBadge},
 sendDelayEnabled: ${sendDelayEnabled},
+greyscaleMode: ${greyscaleMode},
 blurNsfw: ${blurNsfw},
 instanceFilter: ${instanceFilter},
 blockedReplyInstances: ${blockedReplyInstances},
