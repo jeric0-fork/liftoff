@@ -1,3 +1,10 @@
+## Unreleased (v2.2.0-dev)
+
+### Added
+- **Low-noise UI (`v2.2.0-s1`):** Dedicated Settings page with toggles to hide scores on own content, hide aggregate scores (display only; sorting unchanged), and show a muted unread dot instead of a count.
+- **Blocked communities sync and unblock (`v2.2.0-s2`, `v2.2.0-s3`):** Syncs server-side community blocks into local storage keyed by `actorId` (for cross-instance consistency), passes auth on single-post refreshes so server block state is returned, and toggles block/unblock directly in the post menu.
+- **Muted reply instances (`v2.2.0-s3`):** Opt-in client-side host list under Low-noise UI to hide replies and mentions from listed instances in Inbox and comment threads without placeholder stubs (DMs untouched; separate from post `instanceFilter`).
+
 ## v2.1.0 - 2026-12-28
 - Blocked user comment filtering and automatic startup sync via local cache (no placeholder stubs, survives pull-to-refresh)
 - Added opt-in "hide own scores" toggle in Settings (default off)
