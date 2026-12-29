@@ -14,7 +14,7 @@
 
 <div align="center">
 
-[![](https://github.com/liftoff-app/liftoff/workflows/ci/badge.svg)](https://github.com/liftoff-app/liftoff/actions)
+[![](https://github.com/jeric0-fork/liftoff/workflows/ci/badge.svg)](https://github.com/jeric0-fork/liftoff/actions)
 
 [![Chat on Matrix](https://matrix.to/img/matrix-badge.svg)](https://matrix.to/#/#liftoff-dev:matrix.org)
 <!--
@@ -26,12 +26,9 @@
 # Liftoff!
 
 <!--
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.LiftoffOrg.liftoff)
 -->
 [<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.liftoffapp.liftoff)
-[<img src="https://cdn.rawgit.com/steverichey/google-play-badge-svg/master/img/en_get.svg" height="80">](https://play.google.com/store/apps/details?id=com.liftoffapp.liftoff&pli=1)
-[<img src="https://raw.githubusercontent.com/liftoff-app/liftoff/master/assets/download-on-app-store.svg" height="60">](https://apps.apple.com/gb/app/liftoff/id6450716376)
-[<img src="https://raw.githubusercontent.com/andOTP/andOTP/master/assets/badges/get-it-on-github.png" height="80">](https://github.com/liftoff-app/liftoff/releases/latest)
+[<img src="https://raw.githubusercontent.com/andOTP/andOTP/master/assets/badges/get-it-on-github.png" height="80">](https://github.com/jeric0-fork/liftoff/releases/latest)
 
 A mobile client for [Lemmy](https://github.com/LemmyNet/lemmy) - a federated reddit alternative
 </div>
@@ -52,7 +49,6 @@ A mobile client for [Lemmy](https://github.com/LemmyNet/lemmy) - a federated red
     - [Linux](#linux)
     - [Windows](#windows)
   - [FAQ](#faq)
-    - [Version x.x.x was released, why is it not yet on F-droid?](#version-xxx-was-released-why-is-it-not-yet-on-f-droid)
     - ["App not installed" - what to do?](#app-not-installed---what-to-do)
 - [What is your privacy policy?](#what-is-your-privacy-policy)
 - [End User Code of Conduct](#end-user-code-of-conduct)
@@ -68,7 +64,7 @@ Join us on the matrix for support in contributions! [#liftoff-dev:matrix.org](ht
 ### Prerequisites
 
 - Install [flutter](https://flutter.dev/docs/get-started/install): To check if this step was successful run `flutter doctor` (Installing android studio is not required if you setup the android SDK yourself)
-- Clone this repo: `git clone https://github.com/liftoff-app/liftoff`
+- Clone this repo: `git clone https://github.com/jeric0-fork/liftoff`
 - Enter the repo: `cd liftoff`
 
 ### iOS
