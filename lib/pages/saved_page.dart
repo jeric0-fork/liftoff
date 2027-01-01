@@ -17,7 +17,7 @@ class SavedPage extends HookWidget {
     final accountStore = useAccountsStore();
 
     if (accountStore.hasNoAccount) {
-      Scaffold(
+      return Scaffold(
         appBar: AppBar(),
         body: const Center(
           child: Text('no account found'),

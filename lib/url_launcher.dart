@@ -41,8 +41,10 @@ Future<void> _launchCustomTab(BuildContext context, String link) async {
       ),
     );
   } catch (e) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(e.toString())));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
+    }
     final uri = Uri.tryParse(link);
     if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
       await ul.launchUrl(uri, mode: ul.LaunchMode.externalApplication);
@@ -184,7 +186,9 @@ Future<bool> launchLink({
   required BuildContext context,
 }) async {
   final uri = Uri.tryParse(link);
-  if (uri != null) {
+  final schemeAllowed =
+      uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
+  if (schemeAllowed) {
     if (Platform.isAndroid || Platform.isIOS) {
       if (context.read<ConfigStore>().useInAppBrowser) {
         await _launchCustomTab(context, link);
@@ -199,7 +203,7 @@ Future<bool> launchLink({
     }
     return true;
   } else {
-    _logger.warning('Failed to launch a link: $link');
+    _logger.warning('Blocked or invalid link scheme: ${uri?.scheme ?? "unparseable"}');
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(L10n.of(context).cannot_open_in_browser)),
     );

@@ -62,7 +62,9 @@ class CreatePostPage extends HookWidget {
             timer.cancel();
             delayTimer.value = null;
             countdown.value = null;
-            context.read<CreatePostStore>().submit(userData);
+            if (context.mounted) {
+              context.read<CreatePostStore>().submit(userData);
+            }
           } else {
             countdown.value = next;
           }

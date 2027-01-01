@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -24,39 +22,36 @@ class AppLinkHandler extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The subscription listener only needs to be initialized once.
-    // useEffect() caused weird crashes, so I'm using state
-    final initialized = useState(false);
-    if (!initialized.value) {
-      // Wait till the app has initialized.
-      // Otherwise Navigator.of(context) will throw an error.
-      Future.delayed(Duration.zero, () {
-        _appLinks.allUriLinkStream.listen((uri) {
-          if (!context.mounted || uri.host.isEmpty) return;
-          final segments = uri.pathSegments;
-          if (segments.length < 2) return;
-          final operation = segments[0];
-          final target = segments[1];
-          switch (operation) {
-            case 'c':
-              goToCommunity.byName(context, uri.host, target);
-              break;
-            case 'u':
-              goToUser.byName(context, uri.host, target);
-              break;
-            case 'post':
-              final postId = int.tryParse(target);
-              if (postId != null) {
-                goToPost(context, uri.host, postId);
-              }
-              break;
-            default:
-            // not supported -- ignore it.
-          }
-        });
+    useEffect(() {
+      final sub = _appLinks.allUriLinkStream.listen((uri) {
+        if (!context.mounted) return;
+        if (uri.scheme != 'liftoff' && uri.scheme != 'lemmy') return;
+        final host = uri.host.trim();
+        if (host.isEmpty) return;
+        final segments = uri.pathSegments;
+        if (segments.length < 2) return;
+        final operation = segments[0];
+        final target = segments[1].trim();
+        if (target.isEmpty) return;
+        switch (operation) {
+          case 'c':
+            goToCommunity.byName(context, host, target);
+            break;
+          case 'u':
+            goToUser.byName(context, host, target);
+            break;
+          case 'post':
+            final postId = int.tryParse(target);
+            if (postId != null) {
+              goToPost(context, host, postId);
+            }
+            break;
+          default:
+          // not supported -- ignore it.
+        }
       });
-      initialized.value = true;
-    }
+      return sub.cancel;
+    }, const []);
 
     return child;
   }

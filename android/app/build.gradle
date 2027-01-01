@@ -38,6 +38,12 @@ android {
             }
         } else {
             prod {
+                def isProdRelease = gradle.startParameter.taskNames.any {
+                    it.toLowerCase().contains('prod') && it.toLowerCase().contains('release')
+                }
+                if (isProdRelease) {
+                    throw new GradleException("ANDROID_STORE_PATH must be set for prod release signing.")
+                }
                 keyAlias signingConfigs.debug.keyAlias
                 keyPassword signingConfigs.debug.keyPassword
                 storeFile signingConfigs.debug.storeFile

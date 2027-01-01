@@ -234,12 +234,11 @@ class MediaViewPage extends HookWidget {
     await [
       Permission.photos,
       Permission.photosAddOnly,
-      Permission.storage,
     ].request();
 
     final hasPermission = await Permission.photos.isGranted ||
         await Permission.photos.isLimited ||
-        await Permission.storage.isGranted;
+        await Permission.photosAddOnly.isGranted;
 
     return hasPermission;
   }
