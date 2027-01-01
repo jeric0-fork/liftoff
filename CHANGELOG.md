@@ -1,3 +1,11 @@
+## v2.2.1 - 2027-01-01
+
+### Security & Hardening (`v2.2.0-sec1`)
+- **URI & deep-link validation:** Enforced `http`/`https`-only schemes in `launchLink`, guarded `context.mounted` in `_launchCustomTab`, scrubbed raw failed URLs from logs, moved `AppLinkHandler` stream subscription into `useEffect` with `sub.cancel`, and validated `liftoff`/`lemmy` schemes plus non-empty hosts/targets.
+- **Log console redaction:** Redacted `Bearer` tokens, `auth=` query parameters, and JWT-shaped (`eyJ...`) strings in `LogConsolePageStore.stringified()`.
+- **Release signing & permissions:** Configured `android/app/build.gradle` to fail fast on `prod` release builds when `ANDROID_STORE_PATH` is unset, capped `WRITE_EXTERNAL_STORAGE` at `android:maxSdkVersion="28"` in `AndroidManifest.xml`, and removed unconditional `Permission.storage` requests in `MediaViewPage`.
+- **Lifecycle & null-safety:** Guarded `context.mounted` inside the 3-second send-delay timer in `CreatePostPage` and added the missing `return` when `accountStore.hasNoAccount` in `SavedPage`.
+
 ## v2.2.0 - 2026-12-28
 
 ### Added

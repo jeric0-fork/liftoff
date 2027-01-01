@@ -12,6 +12,9 @@ Liftoff! is a client for federated Lemmy instances. It collects zero telemetry a
 
 ## Security Pass Audit Log
 
-### Baseline (2027-01-01 — `v2.2.0-dev` at `7ec5b3`)
-- Offline verification gate established: `flutter analyze --no-fatal-infos --no-fatal-warnings && flutter test test/pages/ test/stores/` (10 passing tests).
-- Full codebase bundled into `/tmp/liftoff_bundle.txt` via `prep-liftoff` for `@security-auditor` pass `v2.2.0-sec1`.
+### v2.2.0-sec1 / v2.2.1 (2027-01-01 — commit `89b531e`)
+- **URI & deep-link hardening:** Restricted `launchLink` to `http`/`https` schemes, guarded `context.mounted` in `_launchCustomTab`, scrubbed raw failed URLs from logs, moved `AppLinkHandler` stream listener into `useEffect` with `sub.cancel`, and enforced `liftoff`/`lemmy` schemes with trimmed host/target checks.
+- **Log console redaction:** Scrubbed `Bearer` tokens, `auth=` query parameters, and JWT-shaped strings in `LogConsolePageStore.stringified()`.
+- **Signing & storage permissions:** Required `ANDROID_STORE_PATH` on `prod` release builds in `android/app/build.gradle`, capped `WRITE_EXTERNAL_STORAGE` at `android:maxSdkVersion="28"`, and dropped unconditional `Permission.storage` requests on Android 13+.
+- **Lifecycle & null-safety:** Added `context.mounted` guard in `CreatePostPage` send-delay timer and early `return` when `accountStore.hasNoAccount` in `SavedPage`.
+- **Deferred:** Migrating JWT storage from `SharedPreferences` to `flutter_secure_storage` (kept separate to avoid native plugin dependency churn).
